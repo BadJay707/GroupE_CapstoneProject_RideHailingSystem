@@ -28,17 +28,24 @@ import java.net.URL;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatClientProperties;
 
-public class Main extends JFrame{
+public class MainpageUser extends JFrame{
+    // Instance Variables
     private JXMapViewer mapViewer;
     private User currentUser;
     private Ride currentRide;
     private Location pickupLocation;
     private Location dropoffLocation;
     private List<Driver> drivers;
-    private static final String LOCATIONS_FILE = "src/data/locations.txt";
+    private static final String LOCATIONS_FILE = "src/data/locations.csv";
     private List<GeoPosition> routePoints = new ArrayList<>();
-    private static final String ROUTES_FILE = "src/data/routes.txt";
+    private static final String ROUTES_FILE = "src/data/routes.csv";
+    private GeoPosition driverPosition = null;
+    private Image driverIcon = null;
+    private double driverAngle = 0.0;
+    private Timer activeTripTimer = null;
+    private Timer vehicleMoveTimer = null;
 
+    // Jframe Variables
     private JPanel pnlMain;
     private JLabel lblRequestARide;
     private JPanel pnlRequestARide;
@@ -78,22 +85,30 @@ public class Main extends JFrame{
     private JPanel pnlStatus;
     private JLabel lblStatus;
     private JLabel lblLogo;
+    private JPanel pnlUser;
+    private JLabel lblUserName;
 
-    public Main() throws InvalidLocationException{
+    public MainpageUser() throws InvalidLocationException{
+        this(new User("admin", "admin@example.com", "09123456789"));
+    }
+
+    public MainpageUser(User user) throws InvalidLocationException{
         ensureDefaultLocations();
         setContentPane(pnlMain);
-        setTitle("Ride Hailing System");
+        setTitle("Spitztour");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
         setVisible(true);
         setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
 
-        // Hard coding the logo, it won't be used in form
-        URL logoUrl = Main.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH)));
+        // Hard coding the images, the form doesn't register them :(
+        URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
+        URL userUrl = MainpageUser.class.getClassLoader().getResource("resources/user.png");
+        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH)));
 
-        // Make panels, text fields, and buttons round
+        // Make panels, text fields, and buttons round. Woah roundness!!
         pnlRequestARide.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
         pnlRide.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
         pnlMap.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlMap");
@@ -106,19 +121,26 @@ public class Main extends JFrame{
         btnCancelRide.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
         tfDropOffLoc.putClientProperty("FlatLaf.style", "arc: 17");
         tfPickUpLoc.putClientProperty("FlatLaf.style", "arc: 17");
-        pnlMap.setPreferredSize(new Dimension(600, 510));
 
+        // Placeholder text for textfields
+        tfPickUpLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter pickup location");
+        tfDropOffLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter dropoff location");
+
+        // Hard coding the map size so it doesn't grow, and remove visibility and functionality of the cancel button
+        pnlMap.setPreferredSize(new Dimension(600, 510));
         btnCancelRide.setVisible(false);
         btnCancelRide.disable();
 
         //----------------Start of the Code----------------//
-        currentUser = new User("admin", "admin@example.com", "123456789"); // TODO CHANGE THIS LATER
+        currentUser = user;
+        lblUserName.setText(currentUser.getName());
+
         drivers = new ArrayList<>();
         // test
-        drivers.add(new Driver("Speedy Gonzales", "speedingyourgonzales@gmail.com", "123456789", "Motorcycle", "RUN-5555"));
-        drivers.add(new Driver("Hiroshi Odokawa", "oddtaxi@gmail.com", "123456789", "Car", "ODD-3939"));
+        drivers.add(new Driver("Speedy Gonzales", "speedingyourgonzales@gmail.com", "09123456789", "Motorcycle", "RUN-5555"));
+        drivers.add(new Driver("Waluigi", "waluignumbaone@gmail.com", "09123456789", "Car", "WAH-7777"));
 
-        // Button Functionality
+        // Button Functionalities
         btnBook.addActionListener(new ActionListener(){
             @Override
             public void actionPerformed(ActionEvent e){
@@ -128,88 +150,30 @@ public class Main extends JFrame{
         btnCancelRide.addActionListener(new ActionListener(){
             @Override
             public void actionPerformed(ActionEvent e){
-                // TODO ADD A POPUP FOR ARE YOU SURE?
                 if(currentRide != null){
                     int choice = JOptionPane.showConfirmDialog(
-                            Main.this,
+                            MainpageUser.this,
                             "Are you sure you want to cancel your currrent ride?",
                             "Cancel Ride",
-                            JOptionPane.YES_NO_CANCEL_OPTION,
+                            JOptionPane.YES_NO_OPTION,
                             JOptionPane.WARNING_MESSAGE
                     );
-
                     if(choice == JOptionPane.NO_OPTION){
                         return;
                     }
                 }
-
-                tfPickUpLoc.setText("Enter pickup location");
-                tfDropOffLoc.setText("Enter dropoff location");
-                lblEstDistanceVal.setText("0.00 km");
-                lblEstFareVal.setText("Php 0.00");
-
-                rbtnCar.setSelected(true);
-                rbtnCash.setSelected(true);
-                pnlText.setVisible(true);
-                pnlStatus.setVisible(true);
-                btnCancelRide.setVisible(false);
-                btnCancelRide.disable();
-
-                currentRide = null;
-                pickupLocation = null;
-                dropoffLocation = null;
-
-                routePoints.clear();
-
-                if(mapViewer != null){
-                    pnlMap.remove(mapViewer);
-                    mapViewer = null;
+                if(currentRide != null && currentRide.getDriver() != null){
+                    currentRide.getDriver().setAvailable(true);
+                    currentRide.getDriver().setActiveRide(null);
                 }
-                //lblMapPlaceholder.setVisible(true);
-                pnlMap.revalidate();
-                pnlMap.repaint();
-
-                btnBook.setEnabled(true);
-                btnBook.setText("BOOK");
-            }
-        });
-
-        // Remove text from TextFields when selected
-        tfPickUpLoc.addFocusListener(new java.awt.event.FocusAdapter(){
-            String text = "Enter pickup location";
-            @Override
-            public void focusGained(FocusEvent e){
-                if(tfPickUpLoc.getText().equals(text)){
-                    tfPickUpLoc.setText("");
-                }
-            }
-            @Override
-            public void focusLost(FocusEvent e){
-                if(tfPickUpLoc.getText().isEmpty()){
-                    tfPickUpLoc.setText(text);
-                }
-            }
-        });
-        tfDropOffLoc.addFocusListener(new java.awt.event.FocusAdapter(){
-            String text = "Enter dropoff location";
-            @Override
-            public void focusGained(FocusEvent e){
-                if(tfDropOffLoc.getText().equals(text)){
-                    tfDropOffLoc.setText("");
-                }
-            }
-            @Override
-            public void focusLost(FocusEvent e){
-                if(tfDropOffLoc.getText().isEmpty()){
-                    tfDropOffLoc.setText(text);
-                }
+                resetUI();
             }
         });
     }
 
-    //----------------Functions----------------//
+    //----------------Methods----------------//
 
-    // Checks and makes sure locations.txt and routes.txt exists
+    // Checks and makes sure locations.csv and routes.csv exists
     private void ensureFilesExist(){
         File file1 = new File(LOCATIONS_FILE);
         File file2 = new File(ROUTES_FILE);
@@ -219,7 +183,7 @@ public class Main extends JFrame{
         }
     }
 
-    // Checks and makes sure locations.txt exists, then adds in locations for offline use
+    // Checks and makes sure locations.csv exists, then adds in locations for offline use
     private void ensureDefaultLocations(){
         File file = new File(LOCATIONS_FILE);
         ensureFilesExist();
@@ -248,26 +212,41 @@ public class Main extends JFrame{
         String pickup = tfPickUpLoc.getText().trim();
         String dropoff = tfDropOffLoc.getText().trim();
 
-        if(pickup.isEmpty() || pickup.equals("Enter pickup location") || dropoff.isEmpty() ||
-                dropoff.equals("Enter dropoff location")){
+        if(pickup.isEmpty() || dropoff.isEmpty()){
             JOptionPane.showMessageDialog(this, "Please enter valid pickup and dropoff locations");
             return;
         }
 
         boolean isCar = rbtnCar.isSelected();
-        btnBook.setEnabled(false);
         btnBook.setText("LOCATING...");
-        btnCancelRide.setVisible(true);
-        btnCancelRide.enable();
 
-        System.out.println(currentUser.getName() + " has booked a ride");
+        setBookingInputsEnabled(false);
+        btnBook.setEnabled(false);
+        btnCancelRide.setVisible(false);
+        btnCancelRide.disable();
+
+        //System.out.println(currentUser.getName() + " has booked a ride from " + pickup + " to " + dropoff); // This is to check if you book a ride
 
         // DO NOT TOUCH, this stops the window from freezing when searching on OpenStreetMap
         SwingWorker<Location[], Exception> worker = new SwingWorker<Location[], Exception>(){
             @Override
             protected Location[] doInBackground() throws Exception{
-                Location p = searchLocation(pickup);
-                Location d = searchLocation(dropoff);
+                Location p;
+                try{
+                    p = searchLocation(pickup);
+                }
+                catch(InvalidLocationException e){
+                    throw new InvalidLocationException("Pickup location, " + pickup + ", is invalid.");
+                }
+
+                Location d;
+                try{
+                    d = searchLocation(dropoff);
+                }
+                catch(InvalidLocationException e){
+                    throw new InvalidLocationException("Dropoff location, " + dropoff + ", is invalid.");
+                }
+
                 routePoints = getRoadRoute(p, d);
                 return new Location[]{p, d};
             }
@@ -290,6 +269,9 @@ public class Main extends JFrame{
                     lblEstDistanceVal.setText(String.format("%.2f km", currentRide.getDistanceKm()));
                     lblEstFareVal.setText(String.format("Php %.2f", currentRide.getFareAmount()));
 
+                    btnCancelRide.setVisible(true);
+                    btnCancelRide.setEnabled(true);
+
                     GeoPosition p1Geo = new GeoPosition(pickupLocation.getLatitude(), pickupLocation.getLongitude());
                     GeoPosition p2Geo = new GeoPosition(dropoffLocation.getLatitude(), dropoffLocation.getLongitude());
 
@@ -305,23 +287,27 @@ public class Main extends JFrame{
                     mapViewer.repaint();
 
                     JOptionPane.showMessageDialog(
-                            Main.this,
+                            MainpageUser.this,
                             "Ride Booked!\n" +
-                            "Distance: " + String.format("%.2f", currentRide.getDistanceKm()) + "\n" +
-                            "Estimated Fare: " + String.format("%.2f km", currentRide.getFareAmount()) + "\n" +
+                            "Distance: " + String.format("%.2f km", currentRide.getDistanceKm()) + "\n" +
+                            "Estimated Fare: " + String.format("Php %.2f", currentRide.getFareAmount()) + "\n" +
                             "Status: " + currentRide.getStatus(),
                             "Book Ride",
                             JOptionPane.INFORMATION_MESSAGE
                     );
-
                     simulateDriverAccept(isCar ? "Car" : "Motorcycle");
                 }
                 catch(Exception e){
+                    currentRide = null;
+                    btnCancelRide.setVisible(false);
+                    btnCancelRide.disable();
                     btnBook.setEnabled(true);
+                    setBookingInputsEnabled(true);
                     e.printStackTrace();
-                    Throwable cause = e.getCause() != null ? e.getCause() : e;
+
+                    Throwable cause = (e.getCause() != null ? e.getCause() : e);
                     JOptionPane.showMessageDialog(
-                            Main.this,
+                            MainpageUser.this,
                             "Booking failed: " + cause.getMessage(),
                             "Error",
                             JOptionPane.ERROR_MESSAGE
@@ -332,9 +318,9 @@ public class Main extends JFrame{
         worker.execute();
     }
 
-    // Driver accepts after 3 seconds (FOR TESTING PURPOSES)
+    // Driver accepts after 10 seconds (FOR TESTING PURPOSES)
     private void simulateDriverAccept(String vehicle){
-        Timer timer = new Timer(5000, e -> {
+        Timer timer = new Timer(10000, e -> {
             if(currentRide == null || !currentRide.getStatus().equals("Pending")){
                 return;
             }
@@ -342,6 +328,7 @@ public class Main extends JFrame{
             for(Driver d : drivers){
                 if(d.isAvailable() && d.getVehicleType().equalsIgnoreCase(vehicle)){
                     d.acceptRide(currentRide);
+                    currentRide.setStatus("Accepted");
                     lblActiveRideStatus.setText(
                             "Active Ride Status: " +
                             currentRide.getStatus() + " — " + d.getName() +
@@ -358,12 +345,16 @@ public class Main extends JFrame{
                             "Driver Found",
                             JOptionPane.INFORMATION_MESSAGE
                     );
-                    btnBook.setEnabled(true);
+                    simulateTrip(d);
                     return;
                 }
             }
+            currentRide = null;
             lblActiveRideStatus.setText("Active Ride Status: No available " + vehicle + " driver found.");
+            btnCancelRide.setVisible(false);
+            btnCancelRide.disable();
             btnBook.setEnabled(true);
+            setBookingInputsEnabled(true);
         });
         timer.setRepeats(false);
         timer.start();
@@ -380,6 +371,7 @@ public class Main extends JFrame{
         mapViewer.setZoom(5);
         mapViewer.setAddressLocation(new GeoPosition(10.3157,123.8854));
 
+        // Allows for mouse movement i.e. left/right clicks and scroll wheel
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
@@ -399,10 +391,10 @@ public class Main extends JFrame{
             Point2D p1 = map.convertGeoPositionToPoint(p1Geo);
             Point2D p2 = map.convertGeoPositionToPoint(p2Geo);
 
-            int x1 = (int) p1.getX();
-            int y1 = (int) p1.getY();
-            int x2 = (int) p2.getX();
-            int y2 = (int) p2.getY();
+            int x1 = (int)p1.getX();
+            int y1 = (int)p1.getY();
+            int x2 = (int)p2.getX();
+            int y2 = (int)p2.getY();
 
             // Route
             g2.setColor(new Color(0, 200, 255)); // Blue
@@ -435,9 +427,18 @@ public class Main extends JFrame{
             g2.drawOval(x2 - 8, y2 - 8, 16, 16);
             drawPinLabel(g2, "Dropoff: " + dropoffLocation.getAddress(), x2 + 12, y2 + 4);
 
+            // Driver Icon, wowie!
+            if(driverPosition != null && driverIcon != null){
+                Point2D pt = map.convertGeoPositionToPoint(driverPosition);
+                Graphics2D gIcon = (Graphics2D)g2.create();
+                gIcon.translate(pt.getX(), pt.getY());
+                gIcon.rotate(driverAngle);
+                gIcon.drawImage(driverIcon, -18, -18, 36, 40, null);
+                gIcon.dispose();
+            }
+
             g2.dispose();
         });
-
         pnlMap.setLayout(new BorderLayout());
         pnlMap.setPreferredSize(new Dimension(600, 510));
         pnlMap.add(mapViewer, BorderLayout.CENTER);
@@ -456,10 +457,100 @@ public class Main extends JFrame{
         g2.drawString(text, x, y);
     }
 
-    // Checks locations.txt, if not there searches on OpenStreetMap and adds result to locations.txt
+    // Shows the vehicle and it moving
+    private void startVehicle(){
+        if(routePoints == null || routePoints.isEmpty() || currentRide == null){
+            return;
+        }
+
+        boolean isCar = currentRide instanceof CarRide;
+        String icon = (isCar ? "resources/car.png" : "resources/motorcycle.png");
+        URL url = MainpageUser.class.getClassLoader().getResource(icon);
+        driverIcon = new ImageIcon(url).getImage();
+
+        driverPosition = routePoints.get(0);
+        final int[] stepIdx = {0};
+
+        int totalDuration = currentRide.getTripDuration();
+        int delayMs = Math.max(30, totalDuration / Math.max(1, routePoints.size()));
+
+        vehicleMoveTimer = new Timer(delayMs, e -> {
+            if(currentRide == null || !"In Progress".equals(currentRide.getStatus()) || stepIdx[0] >= routePoints.size()){
+                ((Timer)e.getSource()).stop();
+                return;
+            }
+
+            // Gets the angle of where the vehicle should face
+            int idx = stepIdx[0]++;
+            driverPosition = routePoints.get(idx);
+            if(idx+1 < routePoints.size()){
+                Point2D currPt = mapViewer.convertGeoPositionToPoint(driverPosition);
+                Point2D nextPt = mapViewer.convertGeoPositionToPoint(routePoints.get(idx+1));
+                double dx = nextPt.getX() - currPt.getX();
+                double dy = nextPt.getY() - currPt.getY();
+
+                if(dx != 0 || dy != 0){
+                    driverAngle = Math.atan2(dy, dx) + (Math.PI / 2.0);
+                }
+            }
+
+            mapViewer.repaint();
+        });
+        vehicleMoveTimer.start();
+    }
+
+    // Simulates the trip
+    private void simulateTrip(Driver driver){
+        activeTripTimer = new Timer(3000, e ->{
+            if(currentRide == null || !"Accepted".equals(currentRide.getStatus())){
+                return;
+            }
+
+            currentRide.startRide();
+            lblActiveRideStatus.setText("Active Ride Status: In Progress");
+            btnCancelRide.setEnabled(false); // No cancelling midtrip >:^(
+            btnBook.setEnabled(false);
+            startVehicle();
+
+            activeTripTimer = new Timer(currentRide.getTripDuration(), ev ->{
+                if(currentRide == null || !"In Progress".equals(currentRide.getStatus())){
+                    return;
+                }
+
+                // Stops all timers
+                if(activeTripTimer != null){
+                    activeTripTimer.stop();
+                    activeTripTimer = null;
+                }
+                if(vehicleMoveTimer != null){
+                    vehicleMoveTimer.stop();
+                    vehicleMoveTimer = null;
+                }
+
+                if(routePoints != null && !routePoints.isEmpty()){
+                    driverPosition = routePoints.get(routePoints.size() - 1);
+                    mapViewer.repaint();
+                }
+
+                currentRide.setStatus("Completed");
+                driver.setAvailable(true);
+                driver.setActiveRide(null);
+
+                lblActiveRideStatus.setText("Active Ride Status: Completed");
+                processRidePayment();
+                btnBook.setEnabled(true);
+            });
+            activeTripTimer.setRepeats(false);
+            activeTripTimer.start();
+        });
+        activeTripTimer.setRepeats(false);
+        activeTripTimer.start();
+    }
+
+    // Checks locations.csv, if not there searches on OpenStreetMap and adds result to locations.csv
     private Location searchLocation(String query) throws InvalidLocationException{
-        String cleanQuery = query.trim();
-        String lowerQuery = cleanQuery.toLowerCase();
+        String clean = query.trim();
+        String lower = clean.toLowerCase();
 
         File file = new File(LOCATIONS_FILE);
         if(file.exists()) {
@@ -473,10 +564,10 @@ public class Main extends JFrame{
                     String[] entries = line.split(",");
                     if(entries.length == 3) {
                         String savedName = entries[0].trim().toLowerCase();
-                        if(lowerQuery.equals(savedName) || lowerQuery.contains(savedName)){
+                        if(lower.equals(savedName) || lower.contains(savedName)){
                             double lat = Double.parseDouble(entries[1].trim());
                             double lon = Double.parseDouble(entries[2].trim());
-                            return new Location(cleanQuery, lon, lat);
+                            return new Location(clean, lon, lat);
                         }
                     }
                 }
@@ -486,12 +577,12 @@ public class Main extends JFrame{
             }
         }
 
-        Location fetched = geocodeFromNominatim(cleanQuery);
-        saveLocationToFile(cleanQuery, fetched.getLatitude(), fetched.getLongitude());
+        Location fetched = geocodeFromOSM(clean);
+        saveLocationToFile(clean, fetched.getLatitude(), fetched.getLongitude());
         return fetched;
     }
 
-    // Adds the location in Locations.txt
+    // Adds the location in Locations.csv
     private void saveLocationToFile(String name, double lat, double lon){
         String safeName = name.replace(",", " ").trim().toLowerCase();
 
@@ -505,11 +596,11 @@ public class Main extends JFrame{
     }
 
     // Searches on OpenStreetMap (needs internet)
-    private Location geocodeFromNominatim(String query) throws InvalidLocationException{
+    private Location geocodeFromOSM(String query) throws InvalidLocationException{
         try{
-            String searchQuery = (query.toLowerCase().contains("cebu") ? query : query + ", Cebu, Philippines");
-            String encodedQuery = URLEncoder.encode(searchQuery, StandardCharsets.UTF_8);
-            String urlStr = "https://nominatim.openstreetmap.org/search?q=" + encodedQuery + "&format=json&limit=1";
+            String search = (query.toLowerCase().contains("cebu") ? query : query + ", Cebu, Philippines");
+            String encoded = URLEncoder.encode(search, StandardCharsets.UTF_8);
+            String urlStr = "https://nominatim.openstreetmap.org/search?q=" + encoded + "&format=json&limit=1";
 
             URL url = new URL(urlStr);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -545,17 +636,17 @@ public class Main extends JFrame{
 
     // Extracts information from the json created by searching from OpenStreetMap
     private double extractJsonDouble(String json, String key) throws InvalidLocationException{
-        int startIndex = json.indexOf(key);
+        int startIdx = json.indexOf(key);
 
-        if(startIndex == -1){
-            throw new InvalidLocationException("Coordinates not found in map response.");
+        if(startIdx == -1){
+            throw new InvalidLocationException("Coordinates not found.");
         }
 
-        startIndex += key.length();
-        int endIndex = json.indexOf("\"", startIndex);
+        startIdx += key.length();
+        int endIdx = json.indexOf("\"", startIdx);
 
         try{
-            return Double.parseDouble(json.substring(startIndex, endIndex));
+            return Double.parseDouble(json.substring(startIdx, endIdx));
         }
         catch(NumberFormatException e){
             throw new InvalidLocationException("Malformed coordinate data.");
@@ -578,7 +669,7 @@ public class Main extends JFrame{
             return cached;
         }
 
-        // Uses OSRM
+        // Uses OSRM to check the roads (needs internet)
         List<GeoPosition> points = new ArrayList<>();
         try{
             String urlStr = String.format(
@@ -639,6 +730,7 @@ public class Main extends JFrame{
         return points;
     }
 
+    // Loads the route from routes.csv
     private List<GeoPosition> loadRouteFromFile(String routeKey){
         List<GeoPosition> points = new ArrayList<>();
 
@@ -671,6 +763,7 @@ public class Main extends JFrame{
         return points;
     }
 
+    // Saves routes to routes.csv
     private void saveRouteToFile(String routeKey, List<GeoPosition> points){
         File file = new File(ROUTES_FILE);
 
@@ -689,6 +782,72 @@ public class Main extends JFrame{
         }
         catch(IOException e){
             e.printStackTrace();
+        }
+    }
+
+    // Processes payment for the ride
+    private void processRidePayment(){
+        if(currentRide == null){
+            return;
+        }
+
+        double fare = currentRide.getFareAmount();
+        String selectedMethod = (rbtnCard.isSelected() ? "card" : rbtnEwallet.isSelected() ? "e-wallet" : "cash");
+        Payment payment = null;
+
+        while(payment == null){
+            try{
+                String details = null;
+
+                if("Card".equalsIgnoreCase(selectedMethod)){
+                    details = JOptionPane.showInputDialog(
+                            this,
+                            "Total Fare: " + String.format("Php %.2f", fare) +
+                            "\nEnter Card Number (at least 4 digits):",
+                            "Card Payment",
+                            JOptionPane.QUESTION_MESSAGE
+                    );
+                    if(details == null){
+                        continue;
+                    }
+                }
+                else if("E-Wallet".equalsIgnoreCase(selectedMethod)){
+                    details = JOptionPane.showInputDialog(
+                            this,
+                            "Total Fare: " + String.format("Php %.2f", fare) +
+                            "\nEnter E-Wallet Number (09#########):",
+                            "E-Wallet Payment",
+                            JOptionPane.QUESTION_MESSAGE
+                    );
+                    if(details == null){
+                        continue;
+                    }
+                }
+
+                payment = PaymentFactory.createPayment(selectedMethod, fare, details);
+                if(payment.processPayment()){
+                    currentRide.setStatus(payment.getStatus());
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Payment Successful!\n\n" +
+                            "Method: " + payment.getPaymentMethodName() + "\n" +
+                            "Amount Paid: " + String.format("Php %.2f", payment.getAmount()) + "\n" +
+                            "Status: " + payment.getStatus(),
+                            "Payment Receipt",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                    resetUI();
+                }
+            }
+            catch(InvalidPaymentException e){
+                payment = null;
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Payment Error: " + e.getMessage(),
+                        "Invalid Payment",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }
 
@@ -713,10 +872,65 @@ public class Main extends JFrame{
         return totalKm;
     }
 
+    // Resets all UI elements
+    private void resetUI(){
+        if(activeTripTimer != null){
+            activeTripTimer.stop();
+            activeTripTimer = null;
+        }
+        if(vehicleMoveTimer != null){
+            vehicleMoveTimer.stop();
+            vehicleMoveTimer = null;
+        }
+
+        currentRide = null;
+        pickupLocation = null;
+        dropoffLocation = null;
+        driverPosition = null;
+        driverIcon = null;
+
+        tfPickUpLoc.setText("");
+        tfDropOffLoc.setText("");
+        lblEstDistanceVal.setText("0.00 km");
+        lblEstFareVal.setText("Php 0.00");
+        lblActiveRideStatus.setText("Active Ride Status");
+        rbtnCar.setSelected(true);
+        rbtnCash.setSelected(true);
+        setBookingInputsEnabled(true);
+
+        pnlText.setVisible(true);
+        pnlStatus.setVisible(true);
+        btnCancelRide.setVisible(false);
+        btnCancelRide.setEnabled(false);
+
+        routePoints.clear();
+        if(mapViewer != null){
+            mapViewer.repaint();
+            pnlMap.remove(mapViewer);
+            mapViewer = null;
+        }
+
+        pnlMap.revalidate();
+        pnlMap.repaint();
+        btnBook.setEnabled(true);
+        btnBook.setText("BOOK");
+    }
+
+    // Enables/disables textfields and radiobuttons (makes my life easier)
+    private void setBookingInputsEnabled(boolean enabled){
+        tfPickUpLoc.setEnabled(enabled);
+        tfDropOffLoc.setEnabled(enabled);
+        rbtnCar.setEnabled(enabled);
+        rbtnMotorcycle.setEnabled(enabled);
+        rbtnCash.setEnabled(enabled);
+        rbtnCard.setEnabled(enabled);
+        rbtnEwallet.setEnabled(enabled);
+    }
+
+    //----------------Main----------------//
     public static void main(String[] args) throws InvalidLocationException {
         FlatDarkLaf.registerCustomDefaultsSource("resources");
         FlatDarkLaf.setup();
-        new Main();
+        new MainpageUser();
     }
 }
-

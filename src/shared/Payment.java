@@ -1,22 +1,25 @@
 package shared;
 
-public class Payment {
+public abstract class Payment implements PaymentGateway{
     private double amount;
+    private String status;
 
-    public Payment(double amount){
+    public Payment(double amount) throws InvalidPaymentException{
+        setAmount(amount);
+        status = "Pending";
+    }
+
+    //----------------Methods----------------//
+    public void markPaid(){ status = "Paid"; }
+
+    // Getters and Setters
+    public String getStatus(){ return status; }
+    public double getAmount() { return amount; }
+
+    public void setAmount(double amount) throws InvalidPaymentException{
+        if(amount <= 0){
+            throw new InvalidPaymentException("Payment amount must be greater than 0.");
+        }
         this.amount = amount;
     }
-
-    /* Uncomment after implementing
-    public String status(){
-
-    }
-
-    public double refund(){
-
-    }
-    */
-
-    public double getAmount() { return amount; }
-    public void setAmount(double amount){ if(amount > 0) this.amount = amount; }
 }
