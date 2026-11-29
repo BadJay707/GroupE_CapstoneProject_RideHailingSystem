@@ -36,9 +36,9 @@ public class MainpageUser extends JFrame{
     private Location pickupLocation;
     private Location dropoffLocation;
     private List<Driver> drivers;
-    private static final String LOCATIONS_FILE = "src/data/locations.txt";
+    private static final String LOCATIONS_FILE = "src/data/locations.csv";
     private List<GeoPosition> routePoints = new ArrayList<>();
-    private static final String ROUTES_FILE = "src/data/routes.txt";
+    private static final String ROUTES_FILE = "src/data/routes.csv";
     private GeoPosition driverPosition = null;
     private Image driverIcon = null;
     private double driverAngle = 0.0;
@@ -89,6 +89,10 @@ public class MainpageUser extends JFrame{
     private JLabel lblUserName;
 
     public MainpageUser() throws InvalidLocationException{
+        this(new User("admin", "admin@example.com", "09123456789"));
+    }
+
+    public MainpageUser(User user) throws InvalidLocationException{
         ensureDefaultLocations();
         setContentPane(pnlMain);
         setTitle("Spitztour");
@@ -100,9 +104,9 @@ public class MainpageUser extends JFrame{
 
         // Hard coding the images, the form doesn't register them :(
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH)));
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
         URL userUrl = MainpageUser.class.getClassLoader().getResource("resources/user.png");
-        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH)));
+        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH)));
 
         // Make panels, text fields, and buttons round. Woah roundness!!
         pnlRequestARide.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
@@ -118,12 +122,17 @@ public class MainpageUser extends JFrame{
         tfDropOffLoc.putClientProperty("FlatLaf.style", "arc: 17");
         tfPickUpLoc.putClientProperty("FlatLaf.style", "arc: 17");
 
+        // Placeholder text for textfields
+        tfPickUpLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter pickup location");
+        tfDropOffLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter dropoff location");
+
+        // Hard coding the map size so it doesn't grow, and remove visibility and functionality of the cancel button
         pnlMap.setPreferredSize(new Dimension(600, 510));
         btnCancelRide.setVisible(false);
         btnCancelRide.disable();
 
         //----------------Start of the Code----------------//
-        currentUser = new User("admin", "admin@example.com", "123456789"); // TODO CHANGE THIS LATER
+        currentUser = user;
         lblUserName.setText(currentUser.getName());
 
         drivers = new ArrayList<>();
@@ -160,43 +169,11 @@ public class MainpageUser extends JFrame{
                 resetUI();
             }
         });
-
-        // Remove text from TextFields when selected
-        tfPickUpLoc.addFocusListener(new java.awt.event.FocusAdapter(){
-            String text = "Enter pickup location";
-            @Override
-            public void focusGained(FocusEvent e){
-                if(tfPickUpLoc.getText().equals(text)){
-                    tfPickUpLoc.setText("");
-                }
-            }
-            @Override
-            public void focusLost(FocusEvent e){
-                if(tfPickUpLoc.getText().isEmpty()){
-                    tfPickUpLoc.setText(text);
-                }
-            }
-        });
-        tfDropOffLoc.addFocusListener(new java.awt.event.FocusAdapter(){
-            String text = "Enter dropoff location";
-            @Override
-            public void focusGained(FocusEvent e){
-                if(tfDropOffLoc.getText().equals(text)){
-                    tfDropOffLoc.setText("");
-                }
-            }
-            @Override
-            public void focusLost(FocusEvent e){
-                if(tfDropOffLoc.getText().isEmpty()){
-                    tfDropOffLoc.setText(text);
-                }
-            }
-        });
     }
 
-    //----------------Functions----------------//
+    //----------------Methods----------------//
 
-    // Checks and makes sure locations.txt and routes.txt exists
+    // Checks and makes sure locations.csv and routes.csv exists
     private void ensureFilesExist(){
         File file1 = new File(LOCATIONS_FILE);
         File file2 = new File(ROUTES_FILE);
@@ -206,7 +183,7 @@ public class MainpageUser extends JFrame{
         }
     }
 
-    // Checks and makes sure locations.txt exists, then adds in locations for offline use
+    // Checks and makes sure locations.csv exists, then adds in locations for offline use
     private void ensureDefaultLocations(){
         File file = new File(LOCATIONS_FILE);
         ensureFilesExist();
@@ -235,16 +212,18 @@ public class MainpageUser extends JFrame{
         String pickup = tfPickUpLoc.getText().trim();
         String dropoff = tfDropOffLoc.getText().trim();
 
-        if(pickup.isEmpty() || pickup.equals("Enter pickup location") || dropoff.isEmpty() || dropoff.equals("Enter dropoff location")){
+        if(pickup.isEmpty() || dropoff.isEmpty()){
             JOptionPane.showMessageDialog(this, "Please enter valid pickup and dropoff locations");
             return;
         }
 
         boolean isCar = rbtnCar.isSelected();
-        btnBook.setEnabled(false);
         btnBook.setText("LOCATING...");
-        btnCancelRide.setVisible(true);
-        btnCancelRide.enable();
+
+        setBookingInputsEnabled(false);
+        btnBook.setEnabled(false);
+        btnCancelRide.setVisible(false);
+        btnCancelRide.disable();
 
         //System.out.println(currentUser.getName() + " has booked a ride from " + pickup + " to " + dropoff); // This is to check if you book a ride
 
@@ -252,8 +231,22 @@ public class MainpageUser extends JFrame{
         SwingWorker<Location[], Exception> worker = new SwingWorker<Location[], Exception>(){
             @Override
             protected Location[] doInBackground() throws Exception{
-                Location p = searchLocation(pickup);
-                Location d = searchLocation(dropoff);
+                Location p;
+                try{
+                    p = searchLocation(pickup);
+                }
+                catch(InvalidLocationException e){
+                    throw new InvalidLocationException("Pickup location, " + pickup + ", is invalid.");
+                }
+
+                Location d;
+                try{
+                    d = searchLocation(dropoff);
+                }
+                catch(InvalidLocationException e){
+                    throw new InvalidLocationException("Dropoff location, " + dropoff + ", is invalid.");
+                }
+
                 routePoints = getRoadRoute(p, d);
                 return new Location[]{p, d};
             }
@@ -275,6 +268,9 @@ public class MainpageUser extends JFrame{
 
                     lblEstDistanceVal.setText(String.format("%.2f km", currentRide.getDistanceKm()));
                     lblEstFareVal.setText(String.format("Php %.2f", currentRide.getFareAmount()));
+
+                    btnCancelRide.setVisible(true);
+                    btnCancelRide.setEnabled(true);
 
                     GeoPosition p1Geo = new GeoPosition(pickupLocation.getLatitude(), pickupLocation.getLongitude());
                     GeoPosition p2Geo = new GeoPosition(dropoffLocation.getLatitude(), dropoffLocation.getLongitude());
@@ -302,8 +298,13 @@ public class MainpageUser extends JFrame{
                     simulateDriverAccept(isCar ? "Car" : "Motorcycle");
                 }
                 catch(Exception e){
+                    currentRide = null;
+                    btnCancelRide.setVisible(false);
+                    btnCancelRide.disable();
                     btnBook.setEnabled(true);
+                    setBookingInputsEnabled(true);
                     e.printStackTrace();
+
                     Throwable cause = (e.getCause() != null ? e.getCause() : e);
                     JOptionPane.showMessageDialog(
                             MainpageUser.this,
@@ -348,8 +349,12 @@ public class MainpageUser extends JFrame{
                     return;
                 }
             }
+            currentRide = null;
             lblActiveRideStatus.setText("Active Ride Status: No available " + vehicle + " driver found.");
+            btnCancelRide.setVisible(false);
+            btnCancelRide.disable();
             btnBook.setEnabled(true);
+            setBookingInputsEnabled(true);
         });
         timer.setRepeats(false);
         timer.start();
@@ -542,7 +547,7 @@ public class MainpageUser extends JFrame{
         activeTripTimer.start();
     }
 
-    // Checks locations.txt, if not there searches on OpenStreetMap and adds result to locations.txt
+    // Checks locations.csv, if not there searches on OpenStreetMap and adds result to locations.csv
     private Location searchLocation(String query) throws InvalidLocationException{
         String clean = query.trim();
         String lower = clean.toLowerCase();
@@ -577,7 +582,7 @@ public class MainpageUser extends JFrame{
         return fetched;
     }
 
-    // Adds the location in Locations.txt
+    // Adds the location in Locations.csv
     private void saveLocationToFile(String name, double lat, double lon){
         String safeName = name.replace(",", " ").trim().toLowerCase();
 
@@ -725,7 +730,7 @@ public class MainpageUser extends JFrame{
         return points;
     }
 
-    // Loads the route from routes.txt
+    // Loads the route from routes.csv
     private List<GeoPosition> loadRouteFromFile(String routeKey){
         List<GeoPosition> points = new ArrayList<>();
 
@@ -758,7 +763,7 @@ public class MainpageUser extends JFrame{
         return points;
     }
 
-    // Saves routes to routes.txt
+    // Saves routes to routes.csv
     private void saveRouteToFile(String routeKey, List<GeoPosition> points){
         File file = new File(ROUTES_FILE);
 
@@ -810,7 +815,7 @@ public class MainpageUser extends JFrame{
                     details = JOptionPane.showInputDialog(
                             this,
                             "Total Fare: " + String.format("Php %.2f", fare) +
-                            "\nEnter E-Wallet Number:",
+                            "\nEnter E-Wallet Number (09#########):",
                             "E-Wallet Payment",
                             JOptionPane.QUESTION_MESSAGE
                     );
@@ -884,18 +889,19 @@ public class MainpageUser extends JFrame{
         driverPosition = null;
         driverIcon = null;
 
-        tfPickUpLoc.setText("Enter pickup location");
-        tfDropOffLoc.setText("Enter dropoff location");
+        tfPickUpLoc.setText("");
+        tfDropOffLoc.setText("");
         lblEstDistanceVal.setText("0.00 km");
         lblEstFareVal.setText("Php 0.00");
         lblActiveRideStatus.setText("Active Ride Status");
         rbtnCar.setSelected(true);
         rbtnCash.setSelected(true);
-        pnlText.setVisible(true);
+        setBookingInputsEnabled(true);
 
+        pnlText.setVisible(true);
         pnlStatus.setVisible(true);
         btnCancelRide.setVisible(false);
-        btnCancelRide.disable();
+        btnCancelRide.setEnabled(false);
 
         routePoints.clear();
         if(mapViewer != null){
@@ -908,6 +914,17 @@ public class MainpageUser extends JFrame{
         pnlMap.repaint();
         btnBook.setEnabled(true);
         btnBook.setText("BOOK");
+    }
+
+    // Enables/disables textfields and radiobuttons (makes my life easier)
+    private void setBookingInputsEnabled(boolean enabled){
+        tfPickUpLoc.setEnabled(enabled);
+        tfDropOffLoc.setEnabled(enabled);
+        rbtnCar.setEnabled(enabled);
+        rbtnMotorcycle.setEnabled(enabled);
+        rbtnCash.setEnabled(enabled);
+        rbtnCard.setEnabled(enabled);
+        rbtnEwallet.setEnabled(enabled);
     }
 
     //----------------Main----------------//
