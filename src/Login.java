@@ -6,10 +6,7 @@ import shared.InvalidLocationException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.net.URL;
 
 public class Login extends JFrame{
@@ -28,9 +25,11 @@ public class Login extends JFrame{
     private JLabel lblLogo;
     private JPanel pnlMain;
 
+    private static final String USERS_FILE = "src/data/users.csv";
+
     public Login(){
         setContentPane(pnlMain);
-        setTitle("Spitztour");
+        setTitle("Spitztour - Log In");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -41,16 +40,21 @@ public class Login extends JFrame{
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
         lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
 
-        // Make panels, text fields, and buttons round. Woah roundness!!
+        // Make panels, text fields, and buttons round. Amazing
         pnlSignUp.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
         tfEmail.putClientProperty("FlatLaf.style", "arc: 17");
         tfPassword.putClientProperty("FlatLaf.style", "arc: 17");
         btnSignUp.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
 
+        // Changes cursor when hovering over thing
+        btnSignUp.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnLogin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
         // Placeholder text for textfields
         tfEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "youremail@example.com");
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
 
+        // Button functionalities
         btnLogin.addActionListener(e -> {
             String email = tfEmail.getText().trim();
             String password = new String(tfPassword.getPassword());
@@ -90,11 +94,28 @@ public class Login extends JFrame{
     }
 
     //----------------Methods----------------//
-    // TODO ADD ENSUREFILEEXISTS HERE
 
+    // Ensures that the user file exists
+    private void ensureUserFile(){
+        File file = new File(USERS_FILE);
+        if(file.getParentFile() != null){
+            file.getParentFile().mkdirs();
+        }
+        if(!file.exists()){
+            try(BufferedWriter bw = new BufferedWriter(new FileWriter(file))){
+                bw.write("email,name,contact,password");
+                bw.newLine();
+                bw.write("admin@example.com,admin,09123456789,admin");
+                bw.newLine();
+            }
+            catch(IOException e){
+                System.err.println("Error creating users.csv: " + e.getMessage());
+            }
+        }
+    }
     // Checks if the inputted matches with a user in users.csv
     private User authenticateUser(String inputEmail, String inputPassword){
-        try(BufferedReader br = new BufferedReader(new FileReader("src/data/users.csv"))){
+        try(BufferedReader br = new BufferedReader(new FileReader(USERS_FILE))){
             String line;
             while((line = br.readLine()) != null){
                 if(line.trim().isEmpty()){

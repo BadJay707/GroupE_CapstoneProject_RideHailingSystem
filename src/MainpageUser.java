@@ -95,7 +95,7 @@ public class MainpageUser extends JFrame{
     public MainpageUser(User user) throws InvalidLocationException{
         ensureDefaultLocations();
         setContentPane(pnlMain);
-        setTitle("Spitztour");
+        setTitle("Spitztour - User's ");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -121,6 +121,15 @@ public class MainpageUser extends JFrame{
         btnCancelRide.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
         tfDropOffLoc.putClientProperty("FlatLaf.style", "arc: 17");
         tfPickUpLoc.putClientProperty("FlatLaf.style", "arc: 17");
+
+        // Changes cursor to hand pointy thingy
+        btnBook.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnCancelRide.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        rbtnCar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        rbtnMotorcycle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        rbtnCash.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        rbtnCard.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        rbtnEwallet.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         // Placeholder text for textfields
         tfPickUpLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter pickup location");
@@ -224,8 +233,6 @@ public class MainpageUser extends JFrame{
         btnBook.setEnabled(false);
         btnCancelRide.setVisible(false);
         btnCancelRide.disable();
-
-        //System.out.println(currentUser.getName() + " has booked a ride from " + pickup + " to " + dropoff); // This is to check if you book a ride
 
         // DO NOT TOUCH, this stops the window from freezing when searching on OpenStreetMap
         SwingWorker<Location[], Exception> worker = new SwingWorker<Location[], Exception>(){
@@ -444,6 +451,7 @@ public class MainpageUser extends JFrame{
         pnlMap.add(mapViewer, BorderLayout.CENTER);
         pnlMap.revalidate();
         pnlMap.repaint();
+        fitMapToLocations();
     }
 
     // Draws the pins for Pickup and Dropoff
@@ -455,6 +463,23 @@ public class MainpageUser extends JFrame{
         g2.fillRoundRect(x - pad, y - fm.getAscent() - pad + 2, fm.stringWidth(text) + pad * 2, fm.getHeight() + pad, 6, 6);
         g2.setColor(Color.WHITE);
         g2.drawString(text, x, y);
+    }
+
+    // Fits locations on the map
+    private void fitMapToLocations(){
+        if(mapViewer == null || pickupLocation == null || dropoffLocation == null){
+            return;
+        }
+        SwingUtilities.invokeLater(() -> {
+            HashSet<GeoPosition> positions = new HashSet<>();
+            positions.add(new GeoPosition(pickupLocation.getLatitude(), pickupLocation.getLongitude()));
+            positions.add(new GeoPosition(dropoffLocation.getLatitude(), dropoffLocation.getLongitude()));
+            if(routePoints != null && !routePoints.isEmpty()){
+                positions.addAll(routePoints);
+            }
+            mapViewer.zoomToBestFit(positions, 0.7);
+            mapViewer.repaint();
+        });
     }
 
     // Shows the vehicle and it moving
@@ -505,6 +530,13 @@ public class MainpageUser extends JFrame{
             if(currentRide == null || !"Accepted".equals(currentRide.getStatus())){
                 return;
             }
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The driver has arrived at pickup point.",
+                    "Driver's here",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
 
             currentRide.startRide();
             lblActiveRideStatus.setText("Active Ride Status: In Progress");
@@ -654,7 +686,7 @@ public class MainpageUser extends JFrame{
     }
 
     // Make the route follow roads
-    private List<GeoPosition> getRoadRoute(Location start, Location end) throws InvalidLocationException{
+    public static List<GeoPosition> getRoadRoute(Location start, Location end) throws InvalidLocationException{
         String routeKey = String.format(
                 "%.5f,%.5f->%.5f,%.5f",
                 start.getLatitude(),
@@ -731,7 +763,7 @@ public class MainpageUser extends JFrame{
     }
 
     // Loads the route from routes.csv
-    private List<GeoPosition> loadRouteFromFile(String routeKey){
+    private static List<GeoPosition> loadRouteFromFile(String routeKey){
         List<GeoPosition> points = new ArrayList<>();
 
         File file = new File(ROUTES_FILE);
@@ -764,7 +796,7 @@ public class MainpageUser extends JFrame{
     }
 
     // Saves routes to routes.csv
-    private void saveRouteToFile(String routeKey, List<GeoPosition> points){
+    private static void saveRouteToFile(String routeKey, List<GeoPosition> points){
         File file = new File(ROUTES_FILE);
 
         StringBuilder sb = new StringBuilder(routeKey).append("|");
@@ -852,7 +884,7 @@ public class MainpageUser extends JFrame{
     }
 
     // Helper functions to calculate the distance using the road distance
-    private double calculateRouteDistanceKm(List<GeoPosition> points) throws InvalidLocationException{
+    public static double calculateRouteDistanceKm(List<GeoPosition> points) throws InvalidLocationException{
         double totalKm = 0.0;
 
         if(points == null || points.size() < 2){

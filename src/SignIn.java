@@ -39,7 +39,7 @@ public class SignIn extends JFrame{
     public SignIn(){
         ensureUserFile();
         setContentPane(pnlMain);
-        setTitle("Spitztour");
+        setTitle("Spitztour - Sign In");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -50,7 +50,7 @@ public class SignIn extends JFrame{
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
         lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
 
-        // Make panels, text fields, and buttons round. Woah roundness!!
+        // Make panels, text fields, and buttons round. So cool
         pnlSignUp.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
         tfName.putClientProperty("FlatLaf.style", "arc: 17");
         tfContactNumber.putClientProperty("FlatLaf.style", "arc: 17");
@@ -59,6 +59,10 @@ public class SignIn extends JFrame{
         tfConfirmPass.putClientProperty("FlatLaf.style", "arc: 17");
         btnSignUp.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
 
+        // Changes cursor when hovering over thing
+        btnSignUp.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnLogin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
         // Placeholder text for textfields
         tfName.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter name");
         tfContactNumber.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter contact number");
@@ -66,15 +70,15 @@ public class SignIn extends JFrame{
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
         tfConfirmPass.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Reenter password");
 
-        // Button functionality
+        // Button functionalities
         btnSignUp.addActionListener(e -> {
-            // TODO ADD RESTRICTIONS
             String name = tfName.getText().trim();
             String contactNumber = tfContactNumber.getText().trim();
             String email = tfEmail.getText().trim();
             String password = tfPassword.getText();
             String confirmPassword = tfConfirmPass.getText();
 
+            // Restrictions
             if(email.isEmpty() || name.isEmpty() || contactNumber.isEmpty() || password.isEmpty()){
                 JOptionPane.showMessageDialog(
                         this,
@@ -84,7 +88,26 @@ public class SignIn extends JFrame{
                 );
                 return;
             }
+            if(contactNumber == null || !contactNumber.matches("^09\\d{9}$")){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Contact number is incorrect, the format is 09#########",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+            if(email == null || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Email is incorrect, the format is thisisanexample@gmail.com",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
+            // Password is not the same as password
             if(!password.equals(confirmPassword)){
                 JOptionPane.showMessageDialog(
                         this,
@@ -104,7 +127,6 @@ public class SignIn extends JFrame{
             );
             openLoginForm();
         });
-
         btnLogin.addActionListener(e -> openLoginForm());
     }
 
