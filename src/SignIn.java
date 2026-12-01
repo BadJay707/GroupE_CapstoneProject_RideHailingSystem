@@ -106,6 +106,15 @@ public class SignIn extends JFrame{
                 );
                 return;
             }
+            if(password == null || password.length() < 8){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Password is incorrect, it must be at least 8 characters.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
             // Password is not the same as password
             if(!password.equals(confirmPassword)){

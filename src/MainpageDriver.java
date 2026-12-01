@@ -61,7 +61,7 @@ public class MainpageDriver extends JFrame {
     private JScrollPane spAvailableRides;
     private JPanel pnlRideList;
 
-    public MainpageDriver() throws InvalidLocationException {
+    public MainpageDriver() throws InvalidLocationException{
         this(new Driver("admin", "admin@example.com", "09123456789", "Car", "TNV-5217"));
     }
 
@@ -119,7 +119,7 @@ public class MainpageDriver extends JFrame {
     //----------------Methods----------------//
 
     // Loads example users
-    private void loadSampleRides() throws InvalidLocationException {
+    private void loadSampleRides() throws InvalidLocationException{
         boolean isCar = "Car".equalsIgnoreCase(currentDriver.getVehicleType());
 
         User u1 = new User("Jac", "jac@gmail.com", "09000000000");
@@ -165,7 +165,7 @@ public class MainpageDriver extends JFrame {
     }
 
     // Creates the ride cards, so cool
-    private JPanel createRideCard(Ride ride) {
+    private JPanel createRideCard(Ride ride){
         JPanel card = new JPanel(new BorderLayout(0, 6));
         card.setPreferredSize(new Dimension(280, 115));
         card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
@@ -198,7 +198,7 @@ public class MainpageDriver extends JFrame {
         card.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (currentRide != null) {
+                if(currentRide != null){
                     return;
                 }
                 previewRideOnMap(ride, card);
@@ -209,12 +209,12 @@ public class MainpageDriver extends JFrame {
     }
 
     // Change style for when the card is not selected
-    private void styleCardUnselected(JPanel card) {
+    private void styleCardUnselected(JPanel card){
         card.putClientProperty("FlatLaf.style", "arc: 17; background: #272C30");
     }
 
     // Change style for when the card is selected
-    private void styleCardSelected(JPanel card) {
+    private void styleCardSelected(JPanel card){
         card.putClientProperty("FlatLaf.style", "arc: 17; background: #323846");
     }
 
@@ -393,18 +393,21 @@ public class MainpageDriver extends JFrame {
                 g2.draw(roadPath);
             }
 
+            // Pickup
             g2.setColor(new Color(0, 255, 130));
             g2.fillOval(x1 - 8, y1 - 8, 16, 16);
             g2.setColor(Color.WHITE);
             g2.drawOval(x1 - 8, y1 - 8, 16, 16);
             drawPinLabel(g2, "Pickup: " + pickupLocation.getAddress(), x1 + 12, y1 + 4);
 
+            // Dropoff
             g2.setColor(new Color(255, 50, 0));
             g2.fillOval(x2 - 8, y2 - 8, 16, 16);
             g2.setColor(Color.WHITE);
             g2.drawOval(x2 - 8, y2 - 8, 16, 16);
             drawPinLabel(g2, "Dropoff: " + dropoffLocation.getAddress(), x2 + 12, y2 + 4);
 
+            // Driver
             if(driverPosition != null && driverIcon != null){
                 Point2D pt = map.convertGeoPositionToPoint(driverPosition);
                 Graphics2D gIcon = (Graphics2D) g2.create();
@@ -474,7 +477,7 @@ public class MainpageDriver extends JFrame {
 
         vehicleMoveTimer = new Timer(delayMs, e -> {
             if(currentRide == null || !"In Progress".equals(currentRide.getStatus()) || stepIdx[0] >= routePoints.size()){
-                ((Timer) e.getSource()).stop();
+                ((Timer)e.getSource()).stop();
                 return;
             }
             int idx = stepIdx[0]++;
@@ -494,7 +497,7 @@ public class MainpageDriver extends JFrame {
     }
 
     //----------------Main----------------//
-    public static void main(String[] args) throws InvalidLocationException {
+    public static void main(String[] args) throws InvalidLocationException{
         FlatDarkLaf.registerCustomDefaultsSource("resources");
         FlatDarkLaf.setup();
         new MainpageDriver();

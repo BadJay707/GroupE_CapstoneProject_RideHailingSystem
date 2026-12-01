@@ -87,6 +87,7 @@ public class MainpageUser extends JFrame{
     private JLabel lblLogo;
     private JPanel pnlUser;
     private JLabel lblUserName;
+    private JButton btnBecomeDriver;
 
     public MainpageUser() throws InvalidLocationException{
         this(new User("admin", "admin@example.com", "09123456789"));
@@ -119,12 +120,14 @@ public class MainpageUser extends JFrame{
         pnlPaymentMethodBG.putClientProperty("FlatLaf.style", "arc: 17");
         btnBook.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
         btnCancelRide.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
+        btnBecomeDriver.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
         tfDropOffLoc.putClientProperty("FlatLaf.style", "arc: 17");
         tfPickUpLoc.putClientProperty("FlatLaf.style", "arc: 17");
 
         // Changes cursor to hand pointy thingy
         btnBook.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnCancelRide.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnBecomeDriver.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         rbtnCar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         rbtnMotorcycle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         rbtnCash.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -176,6 +179,48 @@ public class MainpageUser extends JFrame{
                     currentRide.getDriver().setActiveRide(null);
                 }
                 resetUI();
+            }
+        });
+        // TODO FINISH MAKING THIS
+        btnBecomeDriver.addActionListener(new ActionListener(){
+            @Override
+            public void actionPerformed(ActionEvent e){
+                Driver driver = null;
+                String vehicle = null;
+                String plateNum = null;
+
+                while(driver == null){
+                    vehicle = JOptionPane.showInputDialog(
+                            MainpageUser.this,
+                            "What vehicle are you using? Car or motorcycle:",
+                            "Vehicle",
+                            JOptionPane.QUESTION_MESSAGE
+                    );
+                    if(vehicle == null){
+                        break;
+                    }
+                    if(!vehicle.equalsIgnoreCase("car") || !vehicle.equalsIgnoreCase("motorcycle")){
+                        continue;
+                    }
+                    plateNum = JOptionPane.showInputDialog(
+                                MainpageUser.this,
+                                "What is your plate number? (AAA-1111):",
+                                "Platenumber",
+                                JOptionPane.QUESTION_MESSAGE
+                    );
+
+                    if(plateNum == null){
+                        break;
+                    }
+                    try{
+                        driver = new Driver(currentUser.getName(), currentUser.getEmail(), currentUser.getContactNum(), vehicle, plateNum);
+                        new MainpageDriver(driver);
+                        dispose();
+                    }
+                    catch(InvalidLocationException ex){
+                        throw new RuntimeException(ex);
+                    }
+                }
             }
         });
     }
@@ -770,6 +815,7 @@ public class MainpageUser extends JFrame{
         if(file.exists()) {
             try (BufferedReader br = new BufferedReader(new FileReader(file))){
                 String line;
+
                 while((line = br.readLine()) != null){
                     if(line.trim().isEmpty()){
                         continue;
