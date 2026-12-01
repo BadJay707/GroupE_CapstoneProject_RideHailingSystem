@@ -1,5 +1,8 @@
+package login;
+
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatDarkLaf;
+import mainpage.MainpageUser;
 import shared.InvalidLocationException;
 
 import javax.swing.*;
@@ -37,18 +40,11 @@ public class SignIn extends JFrame{
     private static final String USERS_FILE = "src/data/users.csv";
 
     public SignIn(){
-        ensureUserFile();
-        setContentPane(pnlMain);
-        setTitle("Spitztour - Sign In");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setVisible(true);
-        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
-
         // Hard coding the images, the form doesn't register them :(
+        URL appIconUrl = getClass().getClassLoader().getResource("resources/logo.png");
+        setIconImage(new ImageIcon(appIconUrl).getImage());
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(80, 55, Image.SCALE_SMOOTH)));
 
         // Make panels, text fields, and buttons round. So cool
         pnlSignUp.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
@@ -69,6 +65,15 @@ public class SignIn extends JFrame{
         tfEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "youremail@example.com");
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
         tfConfirmPass.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Reenter password");
+
+        ensureUserFile();
+        setContentPane(pnlMain);
+        setTitle("Spitztour - Sign In");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setVisible(true);
+        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
 
         // Button functionalities
         btnSignUp.addActionListener(e -> {

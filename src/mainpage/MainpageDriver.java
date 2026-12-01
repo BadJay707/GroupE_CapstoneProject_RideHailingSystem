@@ -1,14 +1,23 @@
+package mainpage;
+
 import shared.*;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputListener;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Random;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
@@ -39,6 +48,7 @@ public class MainpageDriver extends JFrame {
     private double driverAngle = 0.0;
     private Timer activeTripTimer = null;
     private Timer vehicleMoveTimer = null;
+    private static final String LOCATIONS_FILE = "src/data/locations.csv";
 
     // JFrame Variables
     private JPanel pnlMain;
@@ -60,25 +70,20 @@ public class MainpageDriver extends JFrame {
     private JLabel lblUserName;
     private JScrollPane spAvailableRides;
     private JPanel pnlRideList;
+    private JButton btnBecomeUser;
 
     public MainpageDriver() throws InvalidLocationException{
-        this(new Driver("admin", "admin@example.com", "09123456789", "Car", "TNV-5217"));
+        this(new Driver("admin", "admin@example.com", "09123456789", "Car", "ADM-1111"));
     }
 
     public MainpageDriver(Driver driver) throws InvalidLocationException{
-        setContentPane(pnlMain);
-        setTitle("Spitztour - Driver's View");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setVisible(true);
-        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
-
         // Hard coding the images, the form doesn't register them :(
+        URL appIconUrl = getClass().getClassLoader().getResource("resources/logo.png");
+        setIconImage(new ImageIcon(appIconUrl).getImage());
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(80, 55, Image.SCALE_SMOOTH)));
         URL userUrl = MainpageUser.class.getClassLoader().getResource("resources/user.png");
-        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH)));
+        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH)));
 
         // Make panels and buttons round, spectacular
         pnlRequestARide.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
@@ -87,14 +92,12 @@ public class MainpageDriver extends JFrame {
         pnlStatus.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlStatus");
         btnAcceptRide.putClientProperty("FlatLaf.style", "arc: 17; font: bold 16 'Inter'");
 
-        // Cursor
+        // Accept Ride button things
         btnAcceptRide.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
         btnAcceptRide.setVisible(true);
         btnAcceptRide.setEnabled(false);
 
-        pnlMap.setPreferredSize(new Dimension(600, 510));
-
+        // You are driver
         currentDriver = driver;
         lblUserName.setText(currentDriver.getName() + " (" + currentDriver.getPlateNumber() + ")");
 
@@ -112,39 +115,114 @@ public class MainpageDriver extends JFrame {
         loadSampleRides();
         renderRideCards();
 
+        setContentPane(pnlMain);
+        setTitle("Spitztour - Driver's View");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setVisible(true);
+        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
+
         // Button Functionality
-        btnAcceptRide.addActionListener(e -> acceptRide());
+        btnAcceptRide.addActionListener(new ActionListener(){
+            @Override
+            public void actionPerformed(ActionEvent e){ acceptRide(); }
+        });
+        btnBecomeUser.addActionListener(new ActionListener(){
+            @Override
+            public void actionPerformed(ActionEvent e){
+                try{
+                    User user = new User(currentDriver.getName(), currentDriver.getEmail(), currentDriver.getContactNum());
+                    new MainpageUser(user);
+                    dispose();
+                }
+                catch(Exception ex){
+                    JOptionPane.showMessageDialog(
+                            MainpageDriver.this,
+                            "Could not register as user: " + ex.getMessage(),
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        });
     }
 
     //----------------Methods----------------//
 
-    // Loads example users
+    // Loads example users and picks a random location
     private void loadSampleRides() throws InvalidLocationException{
         boolean isCar = "Car".equalsIgnoreCase(currentDriver.getVehicleType());
 
-        User u1 = new User("Jac", "jac@gmail.com", "09000000000");
-        User u2 = new User("King", "king@gmail.com", "09000000001");
-        User u3 = new User("Charles", "charles@gmail.com", "09000000002");
-        User u4 = new User("Alfonso", "alfonso@gmail.com", "09000000003");
-        User u5 = new User("Roseller", "roseller@gmail.com", "09111111111");
-        User u6 = new User("John Harold", "johnhardol@gmail.com", "09222222222");
-        User u7 = new User("Naimullah", "naimullah@gmail.com", "09333333333");
-        User u8 = new User("Bobbee", "bobbee@gmail.com", "09444444444");
+        List<User> users = List.of(
+                new User("Jac", "jac@gmail.com", "09000000000"),
+                new User("King", "king@gmail.com", "09000000001"),
+                new User("Alfonso", "alfonso@gmail.com", "09000000002"),
+                new User("Roseller", "roseller@gmail.com", "09111111111"),
+                new User("John Harold", "johnharold@gmail.com", "09222222222"),
+                new User("Naimullah", "naimullah@gmail.com", "09333333333"),
+                new User("Bobbee", "bobbee@gmail.com", "09444444444"),
+                new User("Justin", "justin@gmail.com", "09555555555"),
+                new User("Conor", "blonor@gmail.com", "09666666666"),
+                new User("Kaden", "kaden@gmail.com", "09777777777"),
+                new User("Yikes", "yikes@gmail.com", "09888888888")
+        );
 
-        Location cit = new Location("CIT-U, Cebu City", 123.88044, 10.29578);
-        Location ayala = new Location("Ayala Center Cebu", 123.90500, 10.31778);
-        Location itPark = new Location("Cebu IT Park", 123.90740, 10.33040);
-        Location seaside = new Location("SM Seaside City Cebu", 123.881833, 10.280389);
+        List<Location> saveLocations = loadLocations(LOCATIONS_FILE);
+        if(saveLocations.size() < 2){
+            throw new InvalidLocationException("At least 2 locations are required.");
+        }
 
         availableRides.clear();
-        availableRides.add(u1.bookRide(cit, ayala, isCar));
-        availableRides.add(u2.bookRide(itPark, seaside, isCar));
-        availableRides.add(u3.bookRide(seaside, cit, isCar));
-        availableRides.add(u4.bookRide(ayala, itPark, isCar));
-        availableRides.add(u5.bookRide(itPark, cit, isCar));
-        availableRides.add(u6.bookRide(ayala, seaside, isCar));
-        availableRides.add(u7.bookRide(itPark, cit, isCar));
-        availableRides.add(u8.bookRide(ayala, cit, isCar));
+
+        Random rand = new Random();
+        for(User user : users){
+            int pickpupIdx = rand.nextInt(saveLocations.size());
+            int dropoffIdx;
+            do{
+                dropoffIdx = rand.nextInt(saveLocations.size());
+            }
+            while(dropoffIdx == pickpupIdx);
+
+            Location pickup = saveLocations.get(pickpupIdx);
+            Location dropoff = saveLocations.get(dropoffIdx);
+            availableRides.add(user.bookRide(pickup, dropoff, isCar));
+        }
+    }
+
+    // Loads locations found in locations.csv
+    private List<Location> loadLocations(String filepath){
+        List<Location> locations = new ArrayList<>();
+        File file = new File(filepath);
+
+        if(!file.exists()){
+            return locations;
+        }
+
+        try(BufferedReader br = new BufferedReader(new FileReader(file))){
+            String line;
+
+            while((line = br.readLine()) != null){
+                if(line.trim().isEmpty()){
+                    continue;
+                }
+
+                String[] entries = line.split(",");
+                if(entries.length == 3) {
+                    try{
+                        String name = entries[0].trim().toLowerCase();
+                        double lat = Double.parseDouble(entries[1].trim());
+                        double lon = Double.parseDouble(entries[2].trim());
+                        locations.add(new Location(name, lon, lat));
+                    }
+                    catch(Exception e){}
+                }
+            }
+        }
+        catch(IOException e){
+            e.printStackTrace();
+        }
+        return locations;
     }
 
     // Renders the ride cards square thingy
@@ -224,11 +302,20 @@ public class MainpageDriver extends JFrame {
         pickupLocation = ride.getPickUpLoc();
         dropoffLocation = ride.getDropOffLoc();
         driverPosition = null;
+        routePoints.clear();
 
         for(JPanel c : rideCards){
             styleCardUnselected(c);
         }
         styleCardSelected(clickedCard);
+
+        if(mapViewer == null){
+            initMap();
+        }
+        pnlText.setVisible(false);
+        pnlStatus.setVisible(false);
+        mapViewer.setVisible(true);
+        fitMapToLocations();
 
         btnAcceptRide.setEnabled(false);
         btnAcceptRide.setText("LOADING ROUTE...");
@@ -241,6 +328,9 @@ public class MainpageDriver extends JFrame {
 
             @Override
             protected void done(){
+                if(selectedRide != ride){
+                    return;
+                }
                 btnAcceptRide.setText("ACCEPT RIDE");
                 btnAcceptRide.setEnabled(true);
                 try{
@@ -272,19 +362,32 @@ public class MainpageDriver extends JFrame {
 
         currentRide = selectedRide;
         currentDriver.acceptRide(currentRide);
-        currentRide.startRide();
-        currentRide.setStatus("In Progress");
-
-        lblActiveRideStatus.setText(
-                "Active Ride Status: In Progress — Passenger: " + currentRide.getPassenger().getName()
-        );
+        currentRide.setStatus("Accepted");
+        lblActiveRideStatus.setText("Active Ride Status: Heading to Pickup - Passenger: " + currentRide.getPassenger().getName());
         btnAcceptRide.setEnabled(false);
-        btnAcceptRide.setText("TRIP IN PROGRESS...");
-        startVehicle();
 
-        activeTripTimer = new Timer(currentRide.getTripDuration(), e -> completeCurrentTrip());
-        activeTripTimer.setRepeats(false);
-        activeTripTimer.start();
+        Timer startDelayTimer = new Timer(5000, e -> {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "You have picked up " + currentRide.getPassenger().getName() + ".",
+                    "Picked up Passenger",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            currentRide.startRide();
+            currentRide.setStatus("In Progress");
+
+            lblActiveRideStatus.setText("Active Ride Status: In Progress — Passenger: " + currentRide.getPassenger().getName());
+            btnAcceptRide.setEnabled(false);
+            btnAcceptRide.setText("TRIP IN PROGRESS...");
+            startVehicle();
+
+            activeTripTimer = new Timer(currentRide.getTripDuration(), ex -> completeCurrentTrip());
+            activeTripTimer.setRepeats(false);
+            activeTripTimer.start();
+        });
+        startDelayTimer.setRepeats(false);
+        startDelayTimer.start();
     }
 
     // Complete the current trip
@@ -311,7 +414,7 @@ public class MainpageDriver extends JFrame {
         currentDriver.setActiveRide(null);
         JOptionPane.showMessageDialog(
                 this,
-                "Trip Completed!\n\n" +
+                "<html><b>Trip Completed!\n\n" +
                 "Passenger: " + currentRide.getPassenger().getName() + "\n" +
                 "Earnings Collected: " + String.format("Php %.2f", currentRide.getFareAmount()),
                 "Trip Summary",
@@ -421,9 +524,6 @@ public class MainpageDriver extends JFrame {
         });
 
         pnlMap.setLayout(new BorderLayout());
-        pnlMap.setMinimumSize(new Dimension(400, 350));
-        pnlMap.setPreferredSize(new Dimension(600, 420));
-        pnlMap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 460));
         pnlMap.add(mapViewer, BorderLayout.CENTER);
         pnlMap.revalidate();
         pnlMap.repaint();

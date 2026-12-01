@@ -1,3 +1,5 @@
+package mainpage;
+
 import shared.*;
 
 import javax.swing.*;
@@ -5,7 +7,6 @@ import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.FocusEvent;
 import java.awt.geom.Point2D;
 import java.io.*;
 import java.util.List;
@@ -94,20 +95,17 @@ public class MainpageUser extends JFrame{
     }
 
     public MainpageUser(User user) throws InvalidLocationException{
-        ensureDefaultLocations();
-        setContentPane(pnlMain);
-        setTitle("Spitztour - User's ");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setVisible(true);
-        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
+        // Hides the cancel ride button and disable functionality
+        btnCancelRide.setVisible(false);
+        btnCancelRide.disable();
 
         // Hard coding the images, the form doesn't register them :(
+        URL appIconUrl = getClass().getClassLoader().getResource("resources/logo.png");
+        setIconImage(new ImageIcon(appIconUrl).getImage());
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(80, 55, Image.SCALE_SMOOTH)));
         URL userUrl = MainpageUser.class.getClassLoader().getResource("resources/user.png");
-        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(30, 30, Image.SCALE_SMOOTH)));
+        lblUserName.setIcon(new ImageIcon(new ImageIcon(userUrl).getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH)));
 
         // Make panels, text fields, and buttons round. Woah roundness!!
         pnlRequestARide.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
@@ -138,17 +136,20 @@ public class MainpageUser extends JFrame{
         tfPickUpLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter pickup location");
         tfDropOffLoc.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter dropoff location");
 
-        // Hard coding the map size so it doesn't grow, and remove visibility and functionality of the cancel button
-        pnlMap.setPreferredSize(new Dimension(600, 510));
-        btnCancelRide.setVisible(false);
-        btnCancelRide.disable();
+        ensureDefaultLocations();
+        setContentPane(pnlMain);
+        setTitle("Spitztour - User's View");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setVisible(true);
+        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
 
         //----------------Start of the Code----------------//
         currentUser = user;
         lblUserName.setText(currentUser.getName());
 
         drivers = new ArrayList<>();
-        // test
         drivers.add(new Driver("Speedy Gonzales", "speedingyourgonzales@gmail.com", "09123456789", "Motorcycle", "RUN-5555"));
         drivers.add(new Driver("Waluigi", "waluignumbaone@gmail.com", "09123456789", "Car", "WAH-7777"));
 
@@ -181,46 +182,73 @@ public class MainpageUser extends JFrame{
                 resetUI();
             }
         });
-        // TODO FINISH MAKING THIS
         btnBecomeDriver.addActionListener(new ActionListener(){
             @Override
             public void actionPerformed(ActionEvent e){
-                Driver driver = null;
-                String vehicle = null;
-                String plateNum = null;
+                if(currentRide != null){
+                   JOptionPane.showMessageDialog(
+                           MainpageUser.this,
+                           "Please finish or cancel your active ride before switching to driver mode",
+                           "Active Ride in Progress",
+                           JOptionPane.WARNING_MESSAGE
+                   );
+                   return;
+               }
 
-                while(driver == null){
-                    vehicle = JOptionPane.showInputDialog(
-                            MainpageUser.this,
-                            "What vehicle are you using? Car or motorcycle:",
-                            "Vehicle",
-                            JOptionPane.QUESTION_MESSAGE
-                    );
-                    if(vehicle == null){
-                        break;
-                    }
-                    if(!vehicle.equalsIgnoreCase("car") || !vehicle.equalsIgnoreCase("motorcycle")){
-                        continue;
-                    }
-                    plateNum = JOptionPane.showInputDialog(
-                                MainpageUser.this,
-                                "What is your plate number? (AAA-1111):",
-                                "Platenumber",
-                                JOptionPane.QUESTION_MESSAGE
-                    );
+               String[] options = {"Car", "Motorcycle"};
+               int choice = JOptionPane.showOptionDialog(
+                        MainpageUser.this,
+                        "Select the vehicle you will be driving:",
+                        "Become a Driver",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        options,
+                        options[0]
+               );
+               if(choice == JOptionPane.CLOSED_OPTION){
+                   return;
+               }
+               String vehicle = options[choice];
 
-                    if(plateNum == null){
-                        break;
-                    }
-                    try{
-                        driver = new Driver(currentUser.getName(), currentUser.getEmail(), currentUser.getContactNum(), vehicle, plateNum);
-                        new MainpageDriver(driver);
-                        dispose();
-                    }
-                    catch(InvalidLocationException ex){
-                        throw new RuntimeException(ex);
-                    }
-                }
+               String plateFormat = (vehicle.equals("Car") ? "^[A-Z]{3}-\\d{4}$" : "^([A-Z]\\d{3}[A-Z]{2}|[A-Z]{2}-\\d{4}|\\d{3}-[A-Z]{3}|\\d{4}-[A-Z]{2})$");
+               String plateExample = (vehicle.equals("Car") ? "CAP-2565" : "A123BC or AB-1234");
+               while(true){
+                   String plateNum = JOptionPane.showInputDialog(
+                           MainpageUser.this,
+                           "Enter your " + vehicle + " place number (e.g. " + plateExample + "):",
+                           "Plate Number",
+                           JOptionPane.QUESTION_MESSAGE
+                   );
+                   if(plateNum == null){
+                       return;
+                   }
+                   plateNum = plateNum.trim().toUpperCase();
+                   if(!plateNum.matches(plateFormat)){
+                       JOptionPane.showMessageDialog(
+                               MainpageUser.this,
+                               "Invalid plate number format.",
+                               "Invalid Plate Number",
+                               JOptionPane.ERROR_MESSAGE
+                       );
+                       continue;
+                   }
+                   try{
+                       Driver driver = new Driver(currentUser.getName(), currentUser.getEmail(), currentUser.getContactNum(), vehicle, plateNum);
+                       resetUI();
+                       new MainpageDriver(driver);
+                       dispose();
+                       return;
+                   }
+                   catch(Exception ex){
+                       JOptionPane.showMessageDialog(
+                               MainpageUser.this,
+                               "Could not register as driver: " + ex.getMessage(),
+                               "Error",
+                               JOptionPane.ERROR_MESSAGE
+                       );
+                   }
+               }
             }
         });
     }
@@ -273,6 +301,7 @@ public class MainpageUser extends JFrame{
 
         boolean isCar = rbtnCar.isSelected();
         btnBook.setText("LOCATING...");
+        lblActiveRideStatus.setText("Active Ride Status: Searching for a driver...");
 
         setBookingInputsEnabled(false);
         btnBook.setEnabled(false);
@@ -340,7 +369,7 @@ public class MainpageUser extends JFrame{
 
                     JOptionPane.showMessageDialog(
                             MainpageUser.this,
-                            "Ride Booked!\n" +
+                            "<html><b>Ride Booked!\n\n" +
                             "Distance: " + String.format("%.2f km", currentRide.getDistanceKm()) + "\n" +
                             "Estimated Fare: " + String.format("Php %.2f", currentRide.getFareAmount()) + "\n" +
                             "Status: " + currentRide.getStatus(),
@@ -381,16 +410,12 @@ public class MainpageUser extends JFrame{
                 if(d.isAvailable() && d.getVehicleType().equalsIgnoreCase(vehicle)){
                     d.acceptRide(currentRide);
                     currentRide.setStatus("Accepted");
-                    lblActiveRideStatus.setText(
-                            "Active Ride Status: " +
-                            currentRide.getStatus() + " — " + d.getName() +
-                            " (" + d.getPlateNumber() + ")"
-                    );
+                    lblActiveRideStatus.setText("Active Ride Status: " + currentRide.getStatus() + " — " + d.getName() + " (" + d.getPlateNumber() + ")");
 
                     // Pop-up saying that a Driver Accepted
                     JOptionPane.showMessageDialog(
                             this,
-                            "Driver Accepted!\n" +
+                            "<html><b>Driver Accepted!\n\n" +
                             "Driver: " + d.getName() + "\n" +
                             "Vehicle: " + d.getVehicleType() + " (" + d.getPlateNumber() + ")\n" +
                             "Status: " + currentRide.getStatus(),
@@ -492,7 +517,6 @@ public class MainpageUser extends JFrame{
             g2.dispose();
         });
         pnlMap.setLayout(new BorderLayout());
-        pnlMap.setPreferredSize(new Dimension(600, 510));
         pnlMap.add(mapViewer, BorderLayout.CENTER);
         pnlMap.revalidate();
         pnlMap.repaint();
@@ -584,7 +608,7 @@ public class MainpageUser extends JFrame{
             );
 
             currentRide.startRide();
-            lblActiveRideStatus.setText("Active Ride Status: In Progress");
+            lblActiveRideStatus.setText("Active Ride Status: " + currentRide.getStatus() + " — " + currentRide.getDriver().getName() + " (" + currentRide.getDriver().getPlateNumber() + ")");
             btnCancelRide.setEnabled(false); // No cancelling midtrip >:^(
             btnBook.setEnabled(false);
             startVehicle();
@@ -613,7 +637,7 @@ public class MainpageUser extends JFrame{
                 driver.setAvailable(true);
                 driver.setActiveRide(null);
 
-                lblActiveRideStatus.setText("Active Ride Status: Completed");
+                lblActiveRideStatus.setText("Active Ride Status: " + currentRide.getStatus() + " — " + currentRide.getDriver().getName() + " (" + currentRide.getDriver().getPlateNumber() + ")");
                 processRidePayment();
                 btnBook.setEnabled(true);
             });
@@ -633,6 +657,7 @@ public class MainpageUser extends JFrame{
         if(file.exists()) {
             try(BufferedReader br = new BufferedReader(new FileReader(file))){
                 String line;
+
                 while((line = br.readLine()) != null){
                     if(line.trim().isEmpty()){
                         continue;
@@ -890,12 +915,15 @@ public class MainpageUser extends JFrame{
                     }
                 }
                 else if("E-Wallet".equalsIgnoreCase(selectedMethod)){
-                    details = JOptionPane.showInputDialog(
+                    details = (String)JOptionPane.showInputDialog(
                             this,
                             "Total Fare: " + String.format("Php %.2f", fare) +
                             "\nEnter E-Wallet Number (09#########):",
                             "E-Wallet Payment",
-                            JOptionPane.QUESTION_MESSAGE
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            null,
+                            currentUser.getContactNum()
                     );
                     if(details == null){
                         continue;
@@ -907,7 +935,7 @@ public class MainpageUser extends JFrame{
                     currentRide.setStatus(payment.getStatus());
                     JOptionPane.showMessageDialog(
                             this,
-                            "Payment Successful!\n\n" +
+                            "<html><b>Payment Successful!\n\n" +
                             "Method: " + payment.getPaymentMethodName() + "\n" +
                             "Amount Paid: " + String.format("Php %.2f", payment.getAmount()) + "\n" +
                             "Status: " + payment.getStatus(),

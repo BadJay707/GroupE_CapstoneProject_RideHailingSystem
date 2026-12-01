@@ -3,7 +3,6 @@ package shared;
 public class CardPayment extends Payment{
     private String cardNumber;
 
-    // TODO ADD RESTRICTIONS (i.e. AAAAAA is not allowed)
     public CardPayment(double amount, String cardNumber) throws InvalidPaymentException{
         super(amount);
         if(cardNumber == null || cardNumber.trim().length() < 4){

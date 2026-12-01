@@ -1,3 +1,6 @@
+package login;
+
+import mainpage.MainpageUser;
 import shared.*;
 
 import com.formdev.flatlaf.FlatClientProperties;
@@ -28,17 +31,11 @@ public class Login extends JFrame{
     private static final String USERS_FILE = "src/data/users.csv";
 
     public Login(){
-        setContentPane(pnlMain);
-        setTitle("Spitztour - Log In");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setVisible(true);
-        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
-
         // Hard coding the images, the form doesn't register them :(
+        URL appIconUrl = getClass().getClassLoader().getResource("resources/logo.png");
+        setIconImage(new ImageIcon(appIconUrl).getImage());
         URL logoUrl = MainpageUser.class.getClassLoader().getResource("resources/logo.png");
-        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(70, 30, Image.SCALE_SMOOTH)));
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(logoUrl).getImage().getScaledInstance(80, 55, Image.SCALE_SMOOTH)));
 
         // Make panels, text fields, and buttons round. Amazing
         pnlSignUp.putClientProperty(FlatClientProperties.STYLE_CLASS, "pnlRound");
@@ -53,6 +50,14 @@ public class Login extends JFrame{
         // Placeholder text for textfields
         tfEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "youremail@example.com");
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
+
+        setContentPane(pnlMain);
+        setTitle("Spitztour - Login");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setVisible(true);
+        setExtendedState(getExtendedState() | JFrame.MAXIMIZED_BOTH);
 
         // Button functionalities
         btnLogin.addActionListener(e -> {
