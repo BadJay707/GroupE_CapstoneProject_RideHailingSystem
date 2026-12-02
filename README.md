@@ -1,7 +1,7 @@
 # 🚕 Spritztour
 A desktop ride hailing app built with Java Swing that is based in **Cebu, Philippines**. Users can book rides with real time road routing, fare estimation, and simulated trip tracking, or switch to Driver Mode to accept and complete passenger requests.
 > **Geographic Scope & Location Notice:**  
-> Spritztour operates **exclusively within Cebu, Philippines**. When booking a ride, please enter **specific landmarks, establishments, or street addresses within Cebu** (e.g., *CIT-U*, *Ayala Center*, *IT Park*, *SM Seaside City*). Broad or vague locations, like provinces or generic region names, may fail geocoding lookup and will not be registered.<img width="311"
+> Spritztour operates **exclusively within Cebu, Philippines**. When booking a ride, please enter **specific landmarks, establishments, or street addresses within Cebu** (e.g., *CIT-U*, *Ayala Center*, *IT Park*, *SM Seaside City*). Broad or vague locations, like provinces or generic region names, may fail geocoding lookup and will not be registered.
 
 ---
 
