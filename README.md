@@ -15,12 +15,18 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 ---
 
 ## Key Features
-- Account registration and login is backed by CSV storage.
-- the ability to switch between **Passenger Mode** and **Driver Mode**.
+- Account registration and login are backed by CSV storage.
+- The ability to switch between **Passenger Mode** and **Driver Mode**.
 - Live OpenStreetMap tile rendering via `JXMapViewer2` with OSRM road path calculation.
 - Distance-based fare calculation for Cars and Motorcycles, animated vehicle movement with directional rotation along the route, and automated trip completion receipts.
 - Supports Cash, E-Wallet (11 digit `09#########` validation with account pre-fill), and Credit/Debit Card.
 - Automatically caches geocoded coordinates (`locations.csv`) and road routes (`routes.csv`) to minimize external API calls, speed up repeat lookups, and have more flexibility for working offline.
+  
+<img width="1920" height="1026" alt="login" src="https://github.com/user-attachments/assets/d8c4a347-a1f3-44b3-a4c7-34c1e43c5608" />
+
+<img width="1920" height="1021" alt="user" src="https://github.com/user-attachments/assets/bd39782c-9932-4b14-89fd-7f067d98436a" />
+
+<img width="1920" height="1030" alt="driver" src="https://github.com/user-attachments/assets/f1b703e9-b34c-4d8a-a581-e4cb196a1783" />
 
 ---
 
@@ -45,13 +51,13 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 ## Object-Oriented Programming Principles
 
 **Encapsulation**
-- Classes (`User`, `Driver`, `Ride`, `Location`, `Payment`) keep fields `private` and enforce validation rules inside constructors and setters (e.g., `Location` validates Cebu coordinate bounds).
+- Classes (`User`, `Driver`, `Ride`, `Location`, `Payment`) keep fields `private` and enforce validation rules inside constructors and setters (e.g., Location validates latitude and longitude coordinate bounds and EwalletPayment enforces the 09######### phone format").
 
 **Inheritance**
-- `Driver` extends `User` to inherit core account attributes while adding vehicle type, plate number, and availability status. `CarRide` and `MotorcycleRide` extend `Ride`, while `CardPayment`, `EWalletPayment`, and `CashPayment` extend `Payment`.
+- `Driver` extends `User` to inherit core account attributes while adding vehicle type, plate number, and availability status. `CarRide` and `MotorRide` extend `Ride`, while `CardPayment`, `EwalletPayment`, and `CashPayment` extend `Payment`.
 
 **Polymorphism**
-- `MainpageUser` and `MainpageDriver` interact with `Ride` and `Payment` references uniformly fare rates, trip durations, vehicle icons, and payment validation execute dynamically based on the concrete subclass instantiated at runtime.
+- `MainpageUser` and `MainpageDriver` interact with `Ride` and `Payment` references uniformly; fare rates, trip durations, vehicle icons, and payment validation execute dynamically based on the concrete subclass instantiated at runtime.
 
 **Abstraction**
 - Abstract classes (`Ride`, `Payment`) define shared contracts and workflows while hiding subclass-specific pricing formulas and validation rules behind clean method calls.
@@ -180,14 +186,16 @@ classDiagram
     }
 
     class CarRide {
-        -double BASE_FARE$-double RATE_PER_KM$
+        -double BASE_FARE
+        -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
         +getVehicleStepMs() int
     }
 
     class MotorRide {
-        -double BASE_FARE$-double RATE_PER_KM$
+        -double BASE_FARE
+        -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
         +getVehicleStepMs() int
@@ -261,3 +269,11 @@ src/
     ├── Ride.java
     └── User.java
 ```
+
+---
+
+## Sample Test Data
+- **Sample Cebu Locations:** CIT-U, Cebu City, Ayala Center Cebu, Cebu IT Park, SM Seaside City Cebu, Colon Street, Cebu City
+- **Test E-Wallet Number:** 09123456789
+- **Test Card Number:** 4111 1111 1111 1111
+- **Plate Formats:** ABC-1234 (Car) | A123BC or AB-1234 (Motorcycle)
