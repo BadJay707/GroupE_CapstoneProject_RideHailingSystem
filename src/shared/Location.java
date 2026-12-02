@@ -46,7 +46,7 @@ public class Location {
     }
     public void setLatitude(double latitude) throws InvalidLocationException{
         if(latitude < -90.0 || latitude > 90.0 ){
-            throw new InvalidLocationException("Invalid latitude value: " + longitude);
+            throw new InvalidLocationException("Invalid latitude value: " + latitude);
         }
         this.latitude = latitude;
     }

@@ -565,7 +565,7 @@ public class MainpageUser extends JFrame{
             }
 
             // Gets the angle of where the vehicle should face
-            int idx = stepIdx[0]++;
+            int idx = stepIdx[0] += pointsPerTick;;
             driverPosition = routePoints.get(idx);
             if(idx + 1 < routePoints.size()){
                 Point2D currPt = mapViewer.convertGeoPositionToPoint(driverPosition);

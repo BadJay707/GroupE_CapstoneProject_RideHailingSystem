@@ -325,7 +325,7 @@ public class MainpageDriver extends JFrame {
             }
 
             // Gets the angle of where the vehicle should face
-            int idx = stepIdx[0]++;
+            int idx = stepIdx[0] += pointsPerTick;;
             driverPosition = routePoints.get(idx);
             if(idx + 1 < routePoints.size()){
                 Point2D currPt = mapViewer.convertGeoPositionToPoint(driverPosition);
@@ -485,6 +485,7 @@ public class MainpageDriver extends JFrame {
                         pnlText.setVisible(false);
                         pnlStatus.setVisible(false);
                     }
+                    fitMapToLocations();
                 }
                 catch(Exception e){
                     e.printStackTrace();
