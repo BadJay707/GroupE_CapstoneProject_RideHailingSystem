@@ -23,10 +23,8 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 - Automatically caches geocoded coordinates (`locations.csv`) and road routes (`routes.csv`) to minimize external API calls, speed up repeat lookups, and have more flexibility for working offline.
   
 <img width="1920" height="1026" alt="login" src="https://github.com/user-attachments/assets/d8c4a347-a1f3-44b3-a4c7-34c1e43c5608" />
-
-<img width="1920" height="1021" alt="user" src="https://github.com/user-attachments/assets/bd39782c-9932-4b14-89fd-7f067d98436a" />
-
-<img width="1920" height="1030" alt="driver" src="https://github.com/user-attachments/assets/f1b703e9-b34c-4d8a-a581-e4cb196a1783" />
+<img width="1920" height="1023" alt="User" src="https://github.com/user-attachments/assets/c9ceb848-4041-4995-add1-3d93c33c67d7" />
+<img width="1920" height="1028" alt="Driver" src="https://github.com/user-attachments/assets/5638ea6e-90d9-46ca-b89a-ee045765c02c" />
 
 ---
 
