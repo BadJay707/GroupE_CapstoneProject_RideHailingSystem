@@ -48,7 +48,7 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 - Classes (`User`, `Driver`, `Ride`, `Location`, `Payment`) keep fields `private` and enforce validation rules inside constructors and setters (e.g., `Location` validates Cebu coordinate bounds).
 
 **Inheritance**
-- `Driver` extends `User` to inherit core account attributes while adding vehicle type, plate number, and availability state. `CarRide` and `MotorcycleRide` extend `Ride`, while `CardPayment`, `EWalletPayment`, and `CashPayment` extend `Payment`.
+- `Driver` extends `User` to inherit core account attributes while adding vehicle type, plate number, and availability status. `CarRide` and `MotorcycleRide` extend `Ride`, while `CardPayment`, `EWalletPayment`, and `CashPayment` extend `Payment`.
 
 **Polymorphism**
 - `MainpageUser` and `MainpageDriver` interact with `Ride` and `Payment` references uniformly fare rates, trip durations, vehicle icons, and payment validation execute dynamically based on the concrete subclass instantiated at runtime.
@@ -61,16 +61,16 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 ## Design Patterns Used
 
 ### 1. Creational Pattern — Abstract Factory Method
-- **Where it's used:** `PaymentFactory` and User's `bookRide`
-- **How it works:** `PaymentFactory` creates a new `CashPayment`, `CardPayment`, or `EwalletPayment` based on the method of paying by the user. Moreover, User's `bookRide` creates a `CarRide` or `MotorRide` based on the wanted vehicle by the user.
+- **Where it's used:** `PaymentFactory` and `User.bookRide()`
+- **How it works:** `PaymentFactory` instantiates a `CashPayment`, `CardPayment`, or `EwalletPayment` depending on the user's chosen payment method. Similarly, `User.bookRide()` returns either a `CarRide` or `MotorRide` based on the user's selected vehicle type.
 
-### 2. Structural Pattern —
-- **Where it's used:**
-- **How it works:**
-
-### 3. Structural Pattern — Decorator
+### 2. Structural Pattern — Decorator
 - **Where it's used:** Custom route overlays on `JXMapViewer` and scrollable ride card containers (`spAvailableRides`).
-- **How it works:** `JScrollPane` wraps `pnlRideList` to dynamically add vertical scrolling behavior without altering the underlying `JPanel` layout, while custom `Painter<JXMapViewer>` layers route polylines, pickup/dropoff pins, and rotated vehicle sprites on top of the base map component.
+- **How it works:** `JScrollPane` wraps `pnlRideList` to dynamically add vertical scrolling behavior without altering the underlying `JPanel` layout. Furthermore, custom `Painter<JXMapViewer>` layers route polylines, pickup/dropoff pins, and rotated vehicle sprites on top of the base map component.
+
+### 3. Structural Pattern — Facade
+- **Where it's used:** `MainpageUser.handleBookRide()` (calling `searchLocation()` and `getRoadRoute()`).
+- **How it works:** Instead of forcing the booking workflow to manage CSV file readers, HTTP connections to OpenStreetMap Nominatim, OSRM routing endpoints, and JSON parsing directly, `searchLocation()` and `getRoadRoute()` act as facades, checking local CSV caches (`locations.csv`, `routes.csv`) first, falling back to the external APIs when needed, and returning clean `Location` and `GeoPosition` objects.
 
 ---
 
