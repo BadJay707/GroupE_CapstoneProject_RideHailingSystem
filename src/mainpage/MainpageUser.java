@@ -97,7 +97,7 @@ public class MainpageUser extends JFrame{
     public MainpageUser(User user) throws InvalidLocationException{
         // Hides the cancel ride button and disable functionality
         btnCancelRide.setVisible(false);
-        btnCancelRide.disable();
+        btnCancelRide.setEnabled(false);
 
         // Hard coding the images, the form doesn't register them :(
         URL appIconUrl = getClass().getClassLoader().getResource("resources/logo.png");
@@ -138,7 +138,7 @@ public class MainpageUser extends JFrame{
 
         ensureDefaultLocations();
         setContentPane(pnlMain);
-        setTitle("Spitztour - User's View");
+        setTitle("Spritztour - User's View");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -163,18 +163,6 @@ public class MainpageUser extends JFrame{
         btnCancelRide.addActionListener(new ActionListener(){
             @Override
             public void actionPerformed(ActionEvent e){
-                if(currentRide != null){
-                    int choice = JOptionPane.showConfirmDialog(
-                            MainpageUser.this,
-                            "Are you sure you want to cancel your currrent ride?",
-                            "Cancel Ride",
-                            JOptionPane.YES_NO_OPTION,
-                            JOptionPane.WARNING_MESSAGE
-                    );
-                    if(choice == JOptionPane.NO_OPTION){
-                        return;
-                    }
-                }
                 if(currentRide != null && currentRide.getDriver() != null){
                     currentRide.getDriver().setAvailable(true);
                     currentRide.getDriver().setActiveRide(null);
@@ -216,7 +204,7 @@ public class MainpageUser extends JFrame{
                while(true){
                    String plateNum = JOptionPane.showInputDialog(
                            MainpageUser.this,
-                           "Enter your " + vehicle + " place number (e.g. " + plateExample + "):",
+                           "Enter your " + vehicle + " plate number (e.g. " + plateExample + "):",
                            "Plate Number",
                            JOptionPane.QUESTION_MESSAGE
                    );
@@ -306,7 +294,7 @@ public class MainpageUser extends JFrame{
         setBookingInputsEnabled(false);
         btnBook.setEnabled(false);
         btnCancelRide.setVisible(false);
-        btnCancelRide.disable();
+        btnCancelRide.setEnabled(false);
 
         // DO NOT TOUCH, this stops the window from freezing when searching on OpenStreetMap
         SwingWorker<Location[], Exception> worker = new SwingWorker<Location[], Exception>(){
@@ -381,7 +369,7 @@ public class MainpageUser extends JFrame{
                 catch(Exception e){
                     currentRide = null;
                     btnCancelRide.setVisible(false);
-                    btnCancelRide.disable();
+                    btnCancelRide.setEnabled(false);
                     btnBook.setEnabled(true);
                     setBookingInputsEnabled(true);
                     e.printStackTrace();
@@ -429,7 +417,7 @@ public class MainpageUser extends JFrame{
             currentRide = null;
             lblActiveRideStatus.setText("Active Ride Status: No available " + vehicle + " driver found.");
             btnCancelRide.setVisible(false);
-            btnCancelRide.disable();
+            btnCancelRide.setEnabled(false);
             btnBook.setEnabled(true);
             setBookingInputsEnabled(true);
         });
@@ -565,10 +553,12 @@ public class MainpageUser extends JFrame{
         driverPosition = routePoints.get(0);
         final int[] stepIdx = {0};
 
-        int totalDuration = currentRide.getTripDuration();
-        int delayMs = Math.max(30, totalDuration / Math.max(1, routePoints.size()));
+        // Gives the vehicles different speeds on the map
+        int stepMs = currentRide.getVehicleStepMs();
+        int totalTicks = Math.max(1, currentRide.getTripDuration() / stepMs);
+        int pointsPerTick = Math.max(1, routePoints.size() / totalTicks);
 
-        vehicleMoveTimer = new Timer(delayMs, e -> {
+        vehicleMoveTimer = new Timer(stepMs, e -> {
             if(currentRide == null || !"In Progress".equals(currentRide.getStatus()) || stepIdx[0] >= routePoints.size()){
                 ((Timer)e.getSource()).stop();
                 return;
@@ -577,7 +567,7 @@ public class MainpageUser extends JFrame{
             // Gets the angle of where the vehicle should face
             int idx = stepIdx[0]++;
             driverPosition = routePoints.get(idx);
-            if(idx+1 < routePoints.size()){
+            if(idx + 1 < routePoints.size()){
                 Point2D currPt = mapViewer.convertGeoPositionToPoint(driverPosition);
                 Point2D nextPt = mapViewer.convertGeoPositionToPoint(routePoints.get(idx+1));
                 double dx = nextPt.getX() - currPt.getX();
@@ -587,7 +577,6 @@ public class MainpageUser extends JFrame{
                     driverAngle = Math.atan2(dy, dx) + (Math.PI / 2.0);
                 }
             }
-
             mapViewer.repaint();
         });
         vehicleMoveTimer.start();
@@ -906,7 +895,7 @@ public class MainpageUser extends JFrame{
                     details = JOptionPane.showInputDialog(
                             this,
                             "Total Fare: " + String.format("Php %.2f", fare) +
-                            "\nEnter Card Number (at least 4 digits):",
+                            "\nEnter Card Number (#### #### #### ####):",
                             "Card Payment",
                             JOptionPane.QUESTION_MESSAGE
                     );

@@ -9,7 +9,7 @@ public class CashPayment extends Payment{
     @Override
     public boolean processPayment() throws InvalidPaymentException {
         if(getAmount() <= 0){
-            throw new InvalidPaymentException("Invalid card payment aamount.");
+            throw new InvalidPaymentException("Invalid card payment amount.");
         }
         markPaid();
         return true;

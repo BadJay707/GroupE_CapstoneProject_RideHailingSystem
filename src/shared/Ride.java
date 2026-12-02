@@ -8,7 +8,6 @@ public abstract class Ride {
     private double distanceKm;
     private double fareAmount;
     private String status;
-    private boolean paid = false;
 
     public Ride(User passenger, Location pickUpLoc, Location dropOffLoc) throws InvalidLocationException{
         if(pickUpLoc == null || dropOffLoc == null) {
@@ -25,17 +24,12 @@ public abstract class Ride {
 
     //----------------Methods----------------//
     public abstract double calculateFare();
-    public abstract int getTripDuration(); // Uses miliseconds
-    public abstract int getVehicleStepMs(); // Uses miliseconds
+    public abstract int getTripDuration(); // Uses milliseconds
+    public abstract int getVehicleStepMs(); // Uses milliseconds
 
     public void startRide(){
         if("Accepted".equals(status)){
             this.status = "In Progress";
-        }
-    }
-    public void endRide(){
-        if("In Progress".equals(status)){
-            this.status = "Complete";
         }
     }
 
@@ -47,12 +41,8 @@ public abstract class Ride {
     public double getDistanceKm() { return distanceKm; }
     public double getFareAmount() { return fareAmount; }
     public String getStatus() { return status; }
-    public boolean isPaid(){ return paid; }
 
     public void setDriver(Driver driver) { this.driver = driver; }
-    public void setPassenger(User passenger) { this.passenger = passenger; }
-    public void setPickUpLoc(Location pickUpLoc) { this.pickUpLoc = pickUpLoc; }
-    public void setDropOffLoc(Location dropOffLoc) { this.dropOffLoc = dropOffLoc; }
     public void setDistanceKm(double distanceKm) {
         if(distanceKm > 0){
             this.distanceKm = distanceKm;
@@ -61,5 +51,4 @@ public abstract class Ride {
     }
     public void setFareAmount(double fareAmount) { this.fareAmount = fareAmount; }
     public void setStatus(String status) { this.status = status; }
-    public void setPaid(boolean paid) { this.paid = paid; }
 }

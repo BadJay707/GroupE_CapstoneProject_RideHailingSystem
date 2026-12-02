@@ -1,14 +1,263 @@
-# 🚕 Spritztour (Ride Hailing System)
+# 🚕 Spritztour
+A desktop ride hailing app built with Java Swing that is based in **Cebu, Philippines**. Users can book rides with real time road routing, fare estimation, and simulated trip tracking, or switch to Driver Mode to accept and complete passenger requests.
 
-## Members:
-- Dylan Brandon V. King
-- Alfonso Jose C. Menchavez
-- Charles N. Montehermoso
-- Jacques Andre W. Ong
+> **Geographic Scope & Location Notice:**  
+> Spritztour operates **exclusively within Cebu, Philippines**. When booking a ride, please enter **specific landmarks, establishments, or street addresses within Cebu** (e.g., *CIT-U*, *Ayala Center*, *IT Park*, *SM Seaside City*). Broad or vague locations, like provinces or generic region names, may fail geocoding lookup and will not be registered.
 
-## Technologies Used
+---
+
+## Group Members
+- **Dylan Brandon V. King**
+- **Alfonso Jose C. Menchavez**
+- **Charles N. Montehermoso**
+- **Jacques Andre W. Ong**
+
+---
+
+## Key Features
+- Account registration and login is backed by CSV storage.
+- the ability to switch between **Passenger Mode** and **Driver Mode**.
+- Live OpenStreetMap tile rendering via `JXMapViewer2` with OSRM road path calculation.
+- Distance-based fare calculation for Cars and Motorcycles, animated vehicle movement with directional rotation along the route, and automated trip completion receipts.
+- Supports Cash, E-Wallet (11 digit `09#########` validation with account pre-fill), and Credit/Debit Card.
+- Automatically caches geocoded coordinates (`locations.csv`) and road routes (`routes.csv`) to minimize external API calls, speed up repeat lookups, and have more flexibility for working offline.
+
+---
+
+## Technologies & APIs Used
+- Java (JDK 17+)
 - Java Swing UI Designer
-- FlatLaf
-- JXMapViewer2
-- OpenStreetMap (API)
-- Open Street Routing Machine (API)
+- [FlatLaf](https://www.formdev.com/flatlaf/)
+- [JXMapViewer2](https://github.com/msteiger/jxmapviewer2)
+- [OpenStreetMap (Nominatim)](https://www.openstreetmap.org/#map=5/13.02/121.77)
+- [Open Source Routing Machine (OSRM)](https://project-osrm.org/)
+
+---
+
+## How to Run
+1. **Clone or download** the repository and open the project in **IntelliJ IDEA** (or your preferred Java IDE).
+2. Ensure all required libraries (`flatlaf`, `jxmapviewer2`, and dependencies) are linked in your project classpath.
+3. Locate **`Main.java`** inside the `src` folder.
+4. Right-click **`Main.java`** and select **Run 'Main.main()'**.
+
+---
+
+## Object-Oriented Programming Principles
+
+**Encapsulation**
+- Classes (`User`, `Driver`, `Ride`, `Location`, `Payment`) keep fields `private` and enforce validation rules inside constructors and setters (e.g., `Location` validates Cebu coordinate bounds).
+
+**Inheritance**
+- `Driver` extends `User` to inherit core account attributes while adding vehicle type, plate number, and availability state. `CarRide` and `MotorcycleRide` extend `Ride`, while `CardPayment`, `EWalletPayment`, and `CashPayment` extend `Payment`.
+
+**Polymorphism**
+- `MainpageUser` and `MainpageDriver` interact with `Ride` and `Payment` references uniformly fare rates, trip durations, vehicle icons, and payment validation execute dynamically based on the concrete subclass instantiated at runtime.
+
+**Abstraction**
+- Abstract classes (`Ride`, `Payment`) define shared contracts and workflows while hiding subclass-specific pricing formulas and validation rules behind clean method calls.
+
+---
+
+## Design Patterns Used
+
+### 1. Creational Pattern — Abstract Factory Method
+- **Where it's used:** `PaymentFactory` and User's `bookRide`
+- **How it works:** `PaymentFactory` creates a new `CashPayment`, `CardPayment`, or `EwalletPayment` based on the method of paying by the user. Moreover, User's `bookRide` creates a `CarRide` or `MotorRide` based on the wanted vehicle by the user.
+
+### 2. Structural Pattern —
+- **Where it's used:**
+- **How it works:**
+
+### 3. Structural Pattern — Decorator
+- **Where it's used:** Custom route overlays on `JXMapViewer` and scrollable ride card containers (`spAvailableRides`).
+- **How it works:** `JScrollPane` wraps `pnlRideList` to dynamically add vertical scrolling behavior without altering the underlying `JPanel` layout, while custom `Painter<JXMapViewer>` layers route polylines, pickup/dropoff pins, and rotated vehicle sprites on top of the base map component.
+
+---
+
+## UML Class Diagram
+
+```mermaid
+classDiagram
+    class PaymentGateway {
+        <<interface>>
+        +processPayment() boolean
+        +getPaymentMethodName() String
+    }
+
+    class Payment {
+        <<abstract>>
+        -double amount
+        -String status
+        +markPaid() void
+        +getStatus() String
+        +getAmount() double
+        +setAmount(double amount) void
+    }
+
+    class CashPayment {
+        +processPayment() boolean
+        +getPaymentMethodName() String
+    }
+
+    class CardPayment {
+        -String cardNumber
+        +processPayment() boolean
+        +getPaymentMethodName() String
+    }
+
+    class EwalletPayment {
+        -String accountNumber
+        +processPayment() boolean
+        +getPaymentMethodName() String
+    }
+
+    class PaymentFactory {
+        +createPayment(String method, double amount, String accountDetails)$ Payment
+    }
+
+    class User {
+        -String name
+        -String email
+        -String contactNum
+        -Ride activeRide
+        +bookRide(Location pickup, Location dropoff, boolean isCar) Ride
+        +getName() String
+        +getContactNum() String
+        +getEmail() String
+        +setActiveRide(Ride activeRide) void
+    }
+
+    class Driver {
+        -String vehicleType
+        -String plateNumber
+        -boolean isAvailable
+        +acceptRide(Ride ride) void
+        +getVehicleType() String
+        +getPlateNumber() String
+        +isAvailable() boolean
+        +setVehicleType(String vehicleType) void
+        +setPlateNumber(String plateNumber) void
+        +setAvailable(boolean available) void
+    }
+
+    class Location {
+        -String address
+        -double longitude
+        -double latitude
+        +getDistanceTo(Location other) double
+        +getAddress() String
+        +getLongitude() double
+        +getLatitude() double
+        +setAddress(String address) void
+        +setLongitude(double longitude) void
+        +setLatitude(double latitude) void
+    }
+
+    class Ride {
+        <<abstract>>
+        -User passenger
+        -Driver driver
+        -Location pickUpLoc
+        -Location dropOffLoc
+        -double distanceKm
+        -double fareAmount
+        -String status
+        +calculateFare()* double
+        +getTripDuration()* int
+        +getVehicleStepMs()* int
+        +startRide() void
+        +getDriver() Driver
+        +getPassenger() User
+        +getPickUpLoc() Location
+        +getDropOffLoc() Location
+        +getDistanceKm() double
+        +getFareAmount() double
+        +getStatus() String
+        +setDriver(Driver driver) void
+        +setDistanceKm(double distanceKm) void
+        +setFareAmount(double fareAmount) void
+        +setStatus(String status) void
+    }
+
+    class CarRide {
+        -double BASE_FARE$-double RATE_PER_KM$
+        +calculateFare() double
+        +getTripDuration() int
+        +getVehicleStepMs() int
+    }
+
+    class MotorRide {
+        -double BASE_FARE$-double RATE_PER_KM$
+        +calculateFare() double
+        +getTripDuration() int
+        +getVehicleStepMs() int
+    }
+
+    class InvalidLocationException {
+        <<exception>>
+    }
+
+    class InvalidPaymentException {
+        <<exception>>
+    }
+
+    PaymentGateway <|.. Payment
+    Payment <|-- CashPayment
+    Payment <|-- CardPayment
+    Payment <|-- EwalletPayment
+    PaymentFactory ..> Payment : creates
+
+    User <|-- Driver
+    Ride <|-- CarRide
+    Ride <|-- MotorRide
+
+    User "1" --> "*" Ride : books
+    User "1" --> "0..1" Ride : activeRide
+    Driver "1" --> "0..1" Ride : accepts
+    Ride "1" --> "2" Location : pickup / dropoff
+    Ride "1" ..> "1" PaymentGateway : paid via
+    Ride ..> InvalidLocationException : throws
+    Location ..> InvalidLocationException : throws
+    Driver ..> InvalidLocationException : throws
+    Payment ..> InvalidPaymentException : throws
+```
+
+---
+
+## Project Structure
+
+```text
+src/
+├── Main.java                         # Application entry point
+├── data/                             # Local CSV storage
+│   ├── locations.csv
+│   ├── routes.csv
+│   └── users.csv
+├── login/                            # Login/signin screens
+│   ├── Login.java / .form
+│   └── SignIn.java / .form
+├── mainpage/                         # Passenger & driver views
+│   ├── MainpageDriver.java / .form
+│   └── MainpageUser.java / .form
+├── resources/                        # Icons, sprites, and FlatLaf theme
+│   ├── car.png
+│   ├── FlatDarkLaf.properties
+│   ├── logo.png
+│   ├── motorcycle.png
+│   └── user.png
+└── shared/                           # Classes, factory & exceptions
+    ├── CardPayment.java
+    ├── CarRide.java
+    ├── CashPayment.java
+    ├── Driver.java
+    ├── EwalletPayment.java
+    ├── InvalidLocationException.java
+    ├── InvalidPaymentException.java
+    ├── Location.java
+    ├── MotorRide.java
+    ├── Payment.java
+    ├── PaymentFactory.java
+    ├── PaymentGateway.java
+    ├── Ride.java
+    └── User.java
+```

@@ -14,7 +14,7 @@ public class EwalletPayment extends Payment{
     @Override
     public boolean processPayment() throws InvalidPaymentException {
         if(getAmount() <= 0){
-            throw new InvalidPaymentException("Invalid E-Wallet payment aamount.");
+            throw new InvalidPaymentException("Invalid E-Wallet payment amount.");
         }
         markPaid();
         return true;

@@ -51,8 +51,9 @@ public class Login extends JFrame{
         tfEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "youremail@example.com");
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
 
+        ensureUserFile();
         setContentPane(pnlMain);
-        setTitle("Spitztour - Login");
+        setTitle("Spritztour - Login");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);

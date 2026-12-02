@@ -22,5 +22,5 @@ public class CarRide extends Ride{
     }
 
     @Override
-    public int getVehicleStepMs(){ return 120; }
+    public int getVehicleStepMs(){ return 95; }
 }

@@ -5,7 +5,7 @@ public class CardPayment extends Payment{
 
     public CardPayment(double amount, String cardNumber) throws InvalidPaymentException{
         super(amount);
-        if(cardNumber == null || cardNumber.trim().length() < 4){
+        if(cardNumber == null || !cardNumber.trim().matches("^\\d{4} \\d{4} \\d{4} \\d{4}$")){
             throw new InvalidPaymentException("Invalid card number.");
         }
         this.cardNumber = cardNumber.trim();
@@ -15,7 +15,7 @@ public class CardPayment extends Payment{
     @Override
     public boolean processPayment() throws InvalidPaymentException {
         if(getAmount() <= 0){
-            throw new InvalidPaymentException("Invalid cash payment aamount.");
+            throw new InvalidPaymentException("Invalid cash payment amount.");
         }
         markPaid();
         return true;

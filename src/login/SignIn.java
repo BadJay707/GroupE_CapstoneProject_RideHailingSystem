@@ -66,9 +66,8 @@ public class SignIn extends JFrame{
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
         tfConfirmPass.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Reenter password");
 
-        ensureUserFile();
         setContentPane(pnlMain);
-        setTitle("Spitztour - Sign In");
+        setTitle("Spritztour - Sign In");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -150,25 +149,6 @@ public class SignIn extends JFrame{
     private void openLoginForm(){
         new Login();
         dispose();
-    }
-
-    // Ensures that the user file exists
-    private void ensureUserFile(){
-        File file = new File(USERS_FILE);
-        if(file.getParentFile() != null){
-            file.getParentFile().mkdirs();
-        }
-        if(!file.exists()){
-            try(BufferedWriter bw = new BufferedWriter(new FileWriter(file))){
-                bw.write("email,name,contact,password");
-                bw.newLine();
-                bw.write("admin@example.com,admin,09123456789,admin");
-                bw.newLine();
-            }
-            catch(IOException e){
-                System.err.println("Error creating users.csv: " + e.getMessage());
-            }
-        }
     }
 
     // Saves user in users.csv
