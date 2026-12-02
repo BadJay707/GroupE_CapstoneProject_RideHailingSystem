@@ -20,7 +20,4 @@ public class CarRide extends Ride{
     public int getTripDuration(){
         return Math.max(10000, (int)(getDistanceKm() * 3500)); // minimum of 10 seconds, 3.5-ish seconds per km
     }
-
-    @Override
-    public int getVehicleStepMs(){ return 95; }
 }

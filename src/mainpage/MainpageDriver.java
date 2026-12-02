@@ -312,20 +312,16 @@ public class MainpageDriver extends JFrame {
 
         driverPosition = routePoints.get(0);
         final int[] stepIdx = {0};
+        int delay = Math.max(15, currentRide.getTripDuration() / routePoints.size());
 
-        // Gives the vehicles different speeds on the map
-        int stepMs = currentRide.getVehicleStepMs();
-        int totalTicks = Math.max(1, currentRide.getTripDuration() / stepMs);
-        int pointsPerTick = Math.max(1, routePoints.size() / totalTicks);
-
-        vehicleMoveTimer = new Timer(stepMs, e -> {
+        vehicleMoveTimer = new Timer(delay, e -> {
             if(currentRide == null || !"In Progress".equals(currentRide.getStatus()) || stepIdx[0] >= routePoints.size()){
                 ((Timer)e.getSource()).stop();
                 return;
             }
 
             // Gets the angle of where the vehicle should face
-            int idx = stepIdx[0] += pointsPerTick;;
+            int idx = stepIdx[0]++;
             driverPosition = routePoints.get(idx);
             if(idx + 1 < routePoints.size()){
                 Point2D currPt = mapViewer.convertGeoPositionToPoint(driverPosition);
@@ -485,7 +481,6 @@ public class MainpageDriver extends JFrame {
                         pnlText.setVisible(false);
                         pnlStatus.setVisible(false);
                     }
-                    fitMapToLocations();
                 }
                 catch(Exception e){
                     e.printStackTrace();

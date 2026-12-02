@@ -25,7 +25,6 @@ public abstract class Ride {
     //----------------Methods----------------//
     public abstract double calculateFare();
     public abstract int getTripDuration(); // Uses milliseconds
-    public abstract int getVehicleStepMs(); // Uses milliseconds
 
     public void startRide(){
         if("Accepted".equals(status)){
