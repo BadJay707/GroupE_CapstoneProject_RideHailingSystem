@@ -167,7 +167,6 @@ classDiagram
         -String status
         +calculateFare()* double
         +getTripDuration()* int
-        +getVehicleStepMs()* int
         +startRide() void
         +getDriver() Driver
         +getPassenger() User
@@ -187,7 +186,6 @@ classDiagram
         -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
-        +getVehicleStepMs() int
     }
 
     class MotorRide {
@@ -195,7 +193,6 @@ classDiagram
         -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
-        +getVehicleStepMs() int
     }
 
     class InvalidLocationException {
