@@ -270,7 +270,7 @@ src/
 ---
 
 ## Sample Test Data
-- **Sample Cebu Locations:** CIT-U, Cebu City, Ayala Center Cebu, Cebu IT Park, SM Seaside City Cebu, Colon Street, Cebu City
+- **Sample Cebu Locations:** CIT-U, Cebu City, Ayala Center, IT Park, SM Seaside
 - **Test E-Wallet Number:** 09123456789
 - **Test Card Number:** 4111 1111 1111 1111
 - **Plate Formats:** ABC-1234 (Car) | A123BC or AB-1234 (Motorcycle)
