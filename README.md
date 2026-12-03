@@ -182,14 +182,14 @@ classDiagram
     }
 
     class CarRide {
-        -double BASE_FARE
+        -double BASE_FARE$
         -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
     }
 
     class MotorRide {
-        -double BASE_FARE
+        -double BASE_FARE$
         -double RATE_PER_KM$
         +calculateFare() double
         +getTripDuration() int
