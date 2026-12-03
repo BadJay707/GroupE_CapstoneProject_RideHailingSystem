@@ -69,7 +69,7 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 
 ### 2. Structural Pattern — Decorator
 - **Where it's used:** Custom route overlays on `JXMapViewer` and scrollable ride card containers (`spAvailableRides`).
-- **How it works:** `JScrollPane` wraps `pnlRideList` to dynamically add vertical scrolling behavior without altering the underlying `JPanel` layout. Furthermore, custom `Painter<JXMapViewer>` layers route polylines, pickup/dropoff pins, and rotated vehicle sprites on top of the base map component.
+- **How it works:** `JScrollPane` wraps `pnlRideList` to dynamically add vertical scrolling behavior without altering the underlying `JPanel` layout during runtime. Furthermore, custom `Painter<JXMapViewer>` layers route polylines, pickup/dropoff pins, and rotated vehicle sprites on top of the base map component.
 
 ### 3. Structural Pattern — Facade
 - **Where it's used:** `MainpageUser.handleBookRide()` (calling `searchLocation()` and `getRoadRoute()`).
