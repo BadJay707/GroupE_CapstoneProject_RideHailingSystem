@@ -64,10 +64,10 @@ public class SignIn extends JFrame{
         tfContactNumber.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter contact number");
         tfEmail.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "youremail@example.com");
         tfPassword.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter password");
-        tfConfirmPass.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Reenter password");
+        tfConfirmPass.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Re-enter password");
 
         setContentPane(pnlMain);
-        setTitle("Spritztour - Sign In");
+        setTitle("Spritztour - Sign Up");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);

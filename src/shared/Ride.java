@@ -11,7 +11,7 @@ public abstract class Ride {
 
     public Ride(User passenger, Location pickUpLoc, Location dropOffLoc) throws InvalidLocationException{
         if(pickUpLoc == null || dropOffLoc == null) {
-            throw new InvalidLocationException("Both locations are required");
+            throw new InvalidLocationException("Both locations are required.");
         }
         this.driver = null;
         this.passenger = passenger;

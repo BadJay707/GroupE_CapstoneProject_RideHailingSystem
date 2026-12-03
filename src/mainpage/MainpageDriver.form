@@ -137,7 +137,7 @@
                       <alignmentY value="0.5"/>
                       <font name="Inter" size="16" style="0"/>
                       <foreground color="-5458238"/>
-                      <text value="Enter pickup and dropoff locations to view your route"/>
+                      <text value="Please select a passenger to view your route"/>
                     </properties>
                   </component>
                 </children>

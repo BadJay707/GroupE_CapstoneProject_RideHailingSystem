@@ -163,6 +163,17 @@ public class MainpageUser extends JFrame{
         btnCancelRide.addActionListener(new ActionListener(){
             @Override
             public void actionPerformed(ActionEvent e){
+                int choice = JOptionPane.showConfirmDialog(
+                        MainpageUser.this,
+                        "Are you sure you want to cancel your current ride?",
+                        "Cancel Ride",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.WARNING_MESSAGE
+                );
+                if(choice != JOptionPane.YES_OPTION){
+                    return;
+                }
+
                 if(currentRide != null && currentRide.getDriver() != null){
                     currentRide.getDriver().setAvailable(true);
                     currentRide.getDriver().setActiveRide(null);
@@ -176,7 +187,7 @@ public class MainpageUser extends JFrame{
                 if(currentRide != null){
                    JOptionPane.showMessageDialog(
                            MainpageUser.this,
-                           "Please finish or cancel your active ride before switching to driver mode",
+                           "Please finish or cancel your active ride before switching to driver mode.",
                            "Active Ride in Progress",
                            JOptionPane.WARNING_MESSAGE
                    );
@@ -283,7 +294,7 @@ public class MainpageUser extends JFrame{
         String dropoff = tfDropOffLoc.getText().trim();
 
         if(pickup.isEmpty() || dropoff.isEmpty()){
-            JOptionPane.showMessageDialog(this, "Please enter valid pickup and dropoff locations");
+            JOptionPane.showMessageDialog(this, "Please enter valid pickup and dropoff locations.");
             return;
         }
 

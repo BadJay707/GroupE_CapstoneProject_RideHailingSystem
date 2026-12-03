@@ -436,6 +436,9 @@ public class MainpageDriver extends JFrame {
 
     // Preview the ride when clicked
     private void previewRideOnMap(Ride ride, JPanel clickedCard){
+        if(selectedRide == ride){ // prevents double clicks and making dupes
+            return;
+        }
         selectedRide = ride;
         pickupLocation = ride.getPickUpLoc();
         dropoffLocation = ride.getDropOffLoc();
@@ -447,10 +450,13 @@ public class MainpageDriver extends JFrame {
         }
         styleCardSelected(clickedCard);
 
-        initMap();
+        if(mapViewer == null) {
+            initMap();
+        }
         pnlText.setVisible(false);
         pnlStatus.setVisible(false);
         mapViewer.setVisible(true);
+        fitMapToLocations();
 
         btnAcceptRide.setEnabled(false);
         btnAcceptRide.setText("LOADING ROUTE...");
@@ -481,6 +487,7 @@ public class MainpageDriver extends JFrame {
                         pnlText.setVisible(false);
                         pnlStatus.setVisible(false);
                     }
+                    fitMapToLocations();
                 }
                 catch(Exception e){
                     e.printStackTrace();
@@ -510,6 +517,7 @@ public class MainpageDriver extends JFrame {
                     JOptionPane.INFORMATION_MESSAGE
             );
 
+            fitMapToLocations();
             currentRide.startRide();
             currentRide.setStatus("In Progress");
 
@@ -565,6 +573,15 @@ public class MainpageDriver extends JFrame {
 
     // Resets all UI Elements
     private void resetUI(){
+        if(activeTripTimer != null){
+            activeTripTimer.stop();
+            activeTripTimer = null;
+        }
+        if(vehicleMoveTimer != null){
+            vehicleMoveTimer.stop();
+            vehicleMoveTimer = null;
+        }
+
         currentRide = null;
         selectedRide = null;
         pickupLocation = null;
@@ -582,6 +599,7 @@ public class MainpageDriver extends JFrame {
 
         routePoints.clear();
         if(mapViewer != null){
+            mapViewer.repaint();
             pnlMap.remove(mapViewer);
             mapViewer = null;
         }
