@@ -235,7 +235,7 @@ src/
 │   ├── locations.csv
 │   ├── routes.csv
 │   └── users.csv
-├── login/                            # Login/signin screens
+├── login/                            # Login/sign in screens
 │   ├── Login.java / .form
 │   └── SignIn.java / .form
 ├── mainpage/                         # Passenger & driver views
