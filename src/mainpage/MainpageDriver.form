@@ -163,7 +163,7 @@
                       <alignmentY value="0.5"/>
                       <font name="Inter" size="26"/>
                       <foreground color="-5458238"/>
-                      <text value="STATUS: READY TO BOOK"/>
+                      <text value="STATUS: READY TO ACCEPT"/>
                     </properties>
                   </component>
                 </children>
