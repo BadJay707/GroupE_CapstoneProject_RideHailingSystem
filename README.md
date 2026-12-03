@@ -18,7 +18,7 @@ A desktop ride hailing app built with Java Swing that is based in **Cebu, Philip
 - The ability to switch between **Passenger Mode** and **Driver Mode**.
 - Live OpenStreetMap tile rendering via `JXMapViewer2` with OSRM road path calculation.
 - Distance-based fare calculation for Cars and Motorcycles, animated vehicle movement with directional rotation along the route, and automated trip completion receipts.
-- Supports Cash, E-Wallet (11 digit `09#########` validation with account pre-fill), and Credit/Debit Card.
+- Supports Cash, E-Wallet (11 digit `09#########` validation with account pre-fill), and Credit/Debit Card (`#### #### #### ####`).
 - Automatically caches geocoded coordinates (`locations.csv`) and road routes (`routes.csv`) to minimize external API calls, speed up repeat lookups, and have more flexibility for working offline.
   
 <img width="1920" height="1026" alt="login" src="https://github.com/user-attachments/assets/d8c4a347-a1f3-44b3-a4c7-34c1e43c5608" />
